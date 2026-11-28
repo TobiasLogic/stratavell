@@ -37,6 +37,10 @@ def strategy(name, state):
         return env, ["--context-summary", "--reset-size", str(b["passive_reset_size"]), "--max-context-size", str(b["passive_max_context_size"])]
     if name == "stratavell":
         return {"STRATAVELL_URL": STRATAVELL_URL, "STRATAVELL_WINDOW": str(b["stratavell_window"])}, []
+    if name == "trim_files":
+        return {"LOCA_OFFLOAD_DIR": os.path.join(ROOT, "work", "offload")}, ["--max-context-size", str(b["loca_max_context_size"])]
+    if name == "stratavell_export":
+        return {"STRATAVELL_URL": STRATAVELL_URL, "STRATAVELL_WINDOW": str(b["stratavell_window"]), "STRATAVELL_EXPORT_DIR": os.path.join(ROOT, "work", "exports")}, []
     raise KeyError(name)
 
 
@@ -168,7 +172,7 @@ def next_name(state, strat, counted):
 
 
 def main():
-    order = json.load(open(os.path.join(HERE, "order-v1.json")))
+    order = json.load(open(os.path.join(HERE, os.environ.get("SCHEDULE_ORDER", "order-v1.json"))))
     configs = {c["name"]: c for c in json.load(open(os.path.join(HERE, "config-v1-64k.json")))["configurations"]}
     os.makedirs(os.path.join(ROOT, "work", "configs"), exist_ok=True)
     for item in order:
@@ -191,7 +195,7 @@ def main():
             name = next_name(state, strat, counted)
             run_dir = os.path.join(ROOT, "work", "runs", name)
             env = dict(os.environ, **env_extra)
-            for k in ("STRATAVELL_URL", "STRATAVELL_MODE", "STRATAVELL_WINDOW"):
+            for k in ("STRATAVELL_URL", "STRATAVELL_MODE", "STRATAVELL_WINDOW", "STRATAVELL_EXPORT_DIR", "LOCA_OFFLOAD_DIR", "LOCA_OFFLOAD_TOKENS"):
                 if k not in env_extra:
                     env.pop(k, None)
             cmd = [os.path.join(HERE, "run.sh"), name, "-c", cfg_path, "-s", "react", "-m", MODEL, "--max-tool-uses", TOOL_CAP, "--max-tokens", MAX_TOKENS] + args
