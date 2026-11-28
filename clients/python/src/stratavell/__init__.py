@@ -56,8 +56,11 @@ class Client:
             raise StratavellError(resp.status, data)
         return data
 
-    def session(self, session_id, project=""):
-        self.request("POST", "/v1/sessions", {"id": session_id, "project": project})
+    def session(self, session_id, project="", policy=None):
+        body = {"id": session_id, "project": project}
+        if policy:
+            body["policy"] = policy
+        self.request("POST", "/v1/sessions", body)
         return Session(self, session_id)
 
 

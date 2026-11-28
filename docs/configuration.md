@@ -101,6 +101,7 @@ Effective capacity = `context_window - max_output_tokens - reasoning_tokens - ma
 | `max_result_tokens` | 6000 | bound on one tool result, and the default `memory_get_event` page size in tokens; `max_tokens` asks for up to 4 times this, limited by the room left under the aggressive threshold |
 | `default_limit`, `max_limit` | 8, 25 | search result counts |
 | `artifact_max_length` | 32768 | bytes per `memory_get_artifact` call, also bounded by `max_result_tokens` |
+| `export_dir` | empty | an absolute directory; when set, every output that is externalized is also written there as `<event id>.json`, `.csv`, `.tsv` or `.txt` (mode 0600), and its preview names the file, so the agent's own tools can process it. JSON inside a wrapper such as `result='...'` is written as plain JSON. Deleting or purging the events removes the files. Off by default |
 
 ## cache
 

@@ -1,0 +1,25 @@
+--- a/inference/stratavell_ctx.py
++++ b/inference/stratavell_ctx.py
+@@ -5,11 +5,11 @@
+ from stratavell import Client, Session
+ 
+ MEMORY_TOOLS = {
+-    "memory_search", "memory_expand", "memory_get_event", "memory_get_artifact",
++    "memory_search", "memory_query", "memory_expand", "memory_get_event", "memory_get_artifact",
+     "memory_get_task_state", "memory_get_summary_lineage", "memory_stats", "memory_update_task",
+ }
+ 
+-PASSIVE_TOOLS = ("memory_search", "memory_get_event", "memory_expand", "memory_get_artifact")
++PASSIVE_TOOLS = ("memory_search", "memory_query", "memory_get_event", "memory_expand", "memory_get_artifact")
+ 
+ READ_TOOLS = ("read_file", "read_text_file", "read_multiple_files", "read_media_file")
+ WRITE_TOOLS = ("write_file", "edit_file", "create_directory", "move_file")
+@@ -50,6 +50,8 @@
+                 pol.setdefault(k, {}).update(v)
+             else:
+                 pol[k] = v
++        if os.environ.get("STRATAVELL_EXPORT_DIR"):
++            pol.setdefault("retrieval", {})["export_dir"] = os.path.join(os.environ["STRATAVELL_EXPORT_DIR"], session_id)
+         self.client.request("POST", "/v1/sessions", {"id": session_id, "project": "loca-bench", "policy": pol})
+         self.agent = Session(self.client, session_id).agent("main")
+         self.names = {}

@@ -105,6 +105,17 @@ The lock files were resolved as of the upstream commit date, 2026-04-29. Unpinne
 
    - Use a new copy for every probe run. The probes change the copy, and Stratavell answers a repeated request with a notice instead of the data.
 
+7. **Pilots after the study (unscored).** The retrieval changes that followed the study need two harness changes. `pilot-v0.2.patch` applies on top of `loca.patch`:
+   - it routes `memory_query` to Stratavell
+   - with `STRATAVELL_EXPORT_DIR` set, it gives each session `retrieval.export_dir` = that directory plus the session id, and `sandbox.sh` passes the variable into the sandbox
+
+   ```
+   cd $LOCA_ROOT/upstream && patch -p1 < .../bench/loca/pilot-v0.2.patch
+   STRATAVELL_EXPORT_DIR=$LOCA_ROOT/work/exports STRATAVELL_URL=... STRATAVELL_WINDOW=... bench/loca/run.sh NAME -c CONFIG -s react -m MODEL --max-tool-uses 100 --max-tokens 16384
+   ```
+
+   The directory must be inside `LOCA_ROOT`, which the sandbox mounts read-write, so that the agent's Python can open the files. The pilot runs are described in `docs/experiments.md`; they are not part of the protocol.
+
 ## Sandbox
 
 `sandbox.sh` runs LOCA under bubblewrap:

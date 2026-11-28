@@ -1,11 +1,12 @@
 # Research references
 
-Four notes record what was read, what was verified and what was used:
+Five notes record what was read, what was verified and what was used:
 
 - `01-apec-masking-benchmarks.md`: CompactionBench and APEC, The Complexity Trap, Benchmarks Are Surprisingly Compaction-Friendly, and a related-work pass over 28 items
 - `02-lcm-volt.md`: the LCM paper and the Volt source code
 - `03-context-mode-cmv-provider-caching.md`: Context Mode source, Contextual Memory Virtualisation, and the Anthropic, OpenAI and Gemini caching documentation
 - `04-norma-noa.md`: Norma's source, its conventional compaction and its noa engine, with reimplementation specs used for baseline C
+- `05-agent-context-strategies.md`: LOCA-bench's own strategy comparison, file offloading in current agent harnesses, and what they mean for Stratavell after the agent test
 
 Numbers in the notes are labeled measured (by the cited authors), claimed, or documented. Code was read, never built or run.
 

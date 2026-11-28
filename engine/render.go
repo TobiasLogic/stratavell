@@ -335,6 +335,9 @@ func (a *Agent) maskedObservation(it *item) msg.Message {
 	if it.meta.Shape != "" {
 		fmt.Fprintf(&b, "\nstructure: %s; memory_query(%q) selects rows and fields.", it.meta.Shape, it.ev.ID)
 	}
+	if it.meta.Export != "" {
+		fmt.Fprintf(&b, "\nfull output saved as %s; your own tools can read it.", it.meta.Export)
+	}
 	fmt.Fprintf(&b, "\nmemory_get_event(%q) returns the original.", it.ev.ID)
 	return a.stubObservation(it, b.String())
 }
@@ -348,6 +351,9 @@ func (a *Agent) previewObservation(it *item, activeFailure bool) msg.Message {
 	fmt.Fprintf(&b, "[%s: %s]\n", label, a.obsHeader(it))
 	if it.meta.Shape != "" {
 		fmt.Fprintf(&b, "structure: %s\n", it.meta.Shape)
+	}
+	if it.meta.Export != "" {
+		fmt.Fprintf(&b, "full output saved as %s; your own tools (code, file readers) can read it\n", it.meta.Export)
 	}
 	if d := it.meta.Digest; d != nil {
 		b.WriteString(textproc.FormatDigest(*d))

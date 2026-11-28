@@ -287,6 +287,9 @@ func (a *Agent) planAppend(m msg.Message) (*appendPlan, error) {
 		if ev.ContentType != msg.CTRetrieval && (meta.Oversize || lines > 40) && len(text) <= a.pol.Retrieval.IndexMaxBytes {
 			meta.Shape = describeShape(text)
 		}
+		if meta.Oversize {
+			meta.Export = a.exportOutput(ev.ID, text)
+		}
 	}
 	if m.Role == msg.RoleUser && ev.Tokens > a.pol.Budget.MaxObservationToken && a.pol.Masking.Externalize {
 		meta.Oversize = true

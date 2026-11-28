@@ -157,6 +157,30 @@ All runs used free endpoints, $0. Pilots, amendments and their reasons are recor
 | 11-28 | outside review of the packet, then revision 2 | all its numbers reproduced; it caught a cost total rounded from rounded parts ($52.87, now $52.88) and 4 runs past the 100-call cap (LOCA checks the cap once per reply); added Holm p-values, a sensitivity analysis without the over-budget state, a session isolation check and the protocol text in the packet, all secondary |
 | 11-28 | second outside review, then revision 3 | no numerical error found; added the registered per-run metrics, summary requests in the budget check (both compact strategies sent one of over 75,000 tokens on PayableInvoiceChecker), usage outside the 60 runs, and a direct cross-session test that found a `memory_get_summary_lineage` bug (summary structure, no text, for a known id from another session; no run called it) |
 
+### Retrieval pilots after the agent test, 2026-11-28 (UTC+7), unscored
+
+Single runs on the four states where the study's Stratavell agent paged the most, with the study's model (`nvidia/nemotron-3-ultra-550b-a55b`, NVIDIA free tier), budgets, tool cap and output cap. None of them is part of a protocol. Each run used its own Stratavell server and database, and `bench/loca/pilot-v0.2.patch` on top of the study's harness. `bench/results/2026-11-28/loca-pilots/runs.jsonl` holds one row per run, written by `bench/loca/pilots.py` from the raw runs, next to the study's Stratavell runs for the same states.
+
+| set | build | state | success | ended | tool calls | memory calls | failed memory calls | export file read | agent prompt tokens |
+|---|---|---|---|---|---|---|---|---|---|
+| study | e22f79d | NhlB2bAnalysis | 0 | tool cap | 100 | 69 | 5 | n/a | 2.26M |
+| study | e22f79d | WoocommerceStockAlert | 0 | tool cap | 100 | 57 | 2 | n/a | 3.55M |
+| study | e22f79d | ExcelMarketResearch | 0 | tool cap | 100 | 41 | 1 | n/a | 2.68M |
+| study | e22f79d | CourseAssistant | 0 | tool cap | 100 | 36 | 4 | n/a | 3.08M |
+| pilot 1 | f6412da | NhlB2bAnalysis | 0 | tool cap | 100 | 78 (73 `memory_query`) | 3 | n/a | 2.71M |
+| pilot 2 | 1a69d94 | NhlB2bAnalysis | 0 | done | 96 | 42 | 0 | n/a | 3.75M |
+| export | 0e06fd1 | NhlB2bAnalysis, 3 runs | 1, 1, 1 | done | 14, 10, 12 | 0, 1, 1 | 0 | yes | 0.17M, 0.13M, 0.15M |
+| export | 0e06fd1 | WoocommerceStockAlert | 0 | tool cap | 100 | 9 | 0 | no | 3.65M |
+| export | 0e06fd1 | ExcelMarketResearch | 0 | done | 25 | 6 | 0 | yes | 0.55M |
+| export | 0e06fd1 | CourseAssistant | 0 | done | 82 | 11 | 0 | no | 2.49M |
+
+- **Pilot 1** found three problems, fixed in 1a69d94: `memory_query` returned 50 records per call, so the agent read the 1,200-row schedule in pages of 50, four times over; `"limit": "1200"` sent as a string failed; and repeats were refused after masking had removed the earlier result. It ran through a Wi-Fi outage: 679 of its 806 requests failed name resolution and LOCA resent them, so it took 5 hours 48 minutes, but the agent saw only successful replies. Its WoocommerceStockAlert and ExcelMarketResearch runs were stopped partway, after the problems were found, and are not counted.
+- **Pilot 2** (the build merged in #5, no export): the agent used `memory_query`, then searched the disk for Stratavell's archive files and wrote schedule rows into a file by hand. 24 of its replies stopped at the 16,384-token output cap, so the run took 2 hours 36 minutes. Its other three states were still running when this was written.
+- **Export** (`retrieval.export_dir` per session): on NhlB2bAnalysis, which every strategy failed in the study, the agent opened the exported JSON in Python, computed the back-to-back counts and passed, in 3 of 3 runs of 1.5 to 3 minutes. On ExcelMarketResearch it read the export and finished in 25 calls with 80% fewer prompt tokens, with a wrong answer. On WoocommerceStockAlert and CourseAssistant it did not use the export; memory calls fell from 57 to 9 and 36 to 11, and the runs still failed.
+- Across the four states, memory calls fell from 203 in the study to 26 in the export runs (first NHL run), and failed memory calls from 12 to 0.
+- These are single, unscored runs at temperature 1. The NHL result is three for three; the others are one run each.
+- The export lane and pilot 2 ran at the same time on one API key, so the export lane's requests were often refused with HTTP 429 and retried by the proxy (91 of them in the WoocommerceStockAlert run).
+
 ## Grading changes, all applied to stored answers offline
 
 1. The failing-test question is graded on the assertion message without its `file:line` prefix. Readers that quoted only the message were being marked wrong.

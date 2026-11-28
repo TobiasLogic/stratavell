@@ -79,6 +79,7 @@ type DeleteReport struct {
 	Summaries int64 `json:"summaries"`
 	Blobs     int64 `json:"blobs"`
 	TaskItems int64 `json:"task_items"`
+	Exports   int   `json:"exported_files,omitempty"`
 }
 
 func (e *Engine) CloseSession(ctx context.Context, id string) (int, error) {
@@ -99,6 +100,7 @@ func (e *Engine) CloseSession(ctx context.Context, id string) (int, error) {
 func (e *Engine) DeleteSession(ctx context.Context, id string) (DeleteReport, error) {
 	var rep DeleteReport
 	e.sched.dropSession(id)
+	exports := e.exportPaths(ctx, e.db.R, "session_id=?", id)
 	e.mu.Lock()
 	for k := range e.agents {
 		if k.session == id {
@@ -147,6 +149,7 @@ func (e *Engine) DeleteSession(ctx context.Context, id string) (DeleteReport, er
 	})
 	if err == nil {
 		e.metrics.inc("deletions", 1)
+		rep.Exports = removeExports(exports)
 	}
 	return rep, err
 }
@@ -167,6 +170,7 @@ func (a *Agent) Purge(ctx context.Context, upToSeq int64, rp RetentionPolicy) (i
 		return 0, fmt.Errorf("engine: cannot purge events still in the active view (boundary %d)", a.boundary)
 	}
 	var n int64
+	var exports []string
 	err := a.e.db.Tx(ctx, func(tx *sql.Tx) error {
 		cond := "session_id=? AND agent_id=? AND seq<=? AND purged=0"
 		args := []any{a.s.id, a.id, upToSeq}
@@ -174,6 +178,7 @@ func (a *Agent) Purge(ctx context.Context, upToSeq int64, rp RetentionPolicy) (i
 			cond += " AND ts < ?"
 			args = append(args, a.e.now()-rp.OlderThanNS)
 		}
+		exports = a.e.exportPaths(ctx, tx, cond, args...)
 		if _, err := tx.ExecContext(ctx, "DELETE FROM docs_fts WHERE rowid IN (SELECT d.id FROM docs d JOIN events e ON e.id=d.ref_id WHERE e."+strings.ReplaceAll(cond, " AND ", " AND e.")+")", args...); err != nil {
 			return err
 		}
@@ -198,6 +203,7 @@ func (a *Agent) Purge(ctx context.Context, upToSeq int64, rp RetentionPolicy) (i
 	})
 	if err == nil {
 		a.e.metrics.inc("purged_events", float64(n))
+		removeExports(exports)
 	}
 	return n, err
 }
