@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -51,7 +52,7 @@ func TestExportLargeOutputs(t *testing.T) {
 	if m, _ := filepath.Glob(filepath.Join(dir, small.ID+".*")); len(m) != 0 {
 		t.Fatal("outputs that are not externalized should not be exported")
 	}
-	if st, _ := os.Stat(filepath.Join(dir, js.ID+".json")); st.Mode().Perm() != 0o600 {
+	if st, _ := os.Stat(filepath.Join(dir, js.ID+".json")); runtime.GOOS != "windows" && st.Mode().Perm() != 0o600 {
 		t.Fatalf("exported files should be private to the user, got %v", st.Mode().Perm())
 	}
 	view, err := a.Assemble(ctx, engine.AssembleRequest{})
