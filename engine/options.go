@@ -3,6 +3,7 @@ package engine
 import (
 	"encoding/json"
 	"fmt"
+	"path/filepath"
 	"time"
 )
 
@@ -90,17 +91,18 @@ type Compaction struct {
 }
 
 type Retrieval struct {
-	Enabled           bool `json:"enabled"`
-	AutoInject        bool `json:"auto_inject"`
-	AutoInjectHits    int  `json:"auto_inject_hits"`
-	MaxCallsPerTurn   int  `json:"max_calls_per_turn"`
-	DedupWindowTurns  int  `json:"dedup_window_turns"`
-	ChunkBytes        int  `json:"chunk_bytes"`
-	IndexMaxBytes     int  `json:"index_max_bytes"`
-	MaxResultTokens   int  `json:"max_result_tokens"`
-	DefaultLimit      int  `json:"default_limit"`
-	MaxLimit          int  `json:"max_limit"`
-	ArtifactMaxLength int  `json:"artifact_max_length"`
+	Enabled           bool   `json:"enabled"`
+	AutoInject        bool   `json:"auto_inject"`
+	AutoInjectHits    int    `json:"auto_inject_hits"`
+	MaxCallsPerTurn   int    `json:"max_calls_per_turn"`
+	DedupWindowTurns  int    `json:"dedup_window_turns"`
+	ChunkBytes        int    `json:"chunk_bytes"`
+	IndexMaxBytes     int    `json:"index_max_bytes"`
+	MaxResultTokens   int    `json:"max_result_tokens"`
+	DefaultLimit      int    `json:"default_limit"`
+	MaxLimit          int    `json:"max_limit"`
+	ArtifactMaxLength int    `json:"artifact_max_length"`
+	ExportDir         string `json:"export_dir"`
 }
 
 type Cache struct {
@@ -210,6 +212,9 @@ func (p Policy) Validate() error {
 	}
 	if p.Compaction.Workers < 0 || p.Compaction.MaxQueued < 0 {
 		return fmt.Errorf("engine: negative worker or queue size")
+	}
+	if p.Retrieval.ExportDir != "" && !filepath.IsAbs(p.Retrieval.ExportDir) {
+		return fmt.Errorf("engine: retrieval.export_dir must be an absolute path, got %q", p.Retrieval.ExportDir)
 	}
 	if p.Masking.FreshFull < 0 || p.Masking.FreshFull > 0.6 {
 		return fmt.Errorf("engine: masking.fresh_full_fraction must be between 0 and 0.6, got %v", p.Masking.FreshFull)

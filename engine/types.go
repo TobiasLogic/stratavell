@@ -25,6 +25,7 @@ type storedMeta struct {
 	CmdKey   string              `json:"cmd_key,omitempty"`
 	Oversize bool                `json:"oversize,omitempty"`
 	Shape    string              `json:"shape,omitempty"`
+	Export   string              `json:"export_path,omitempty"`
 }
 
 type Event struct {

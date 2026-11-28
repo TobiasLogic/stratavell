@@ -183,6 +183,8 @@ Expansion and retrieval tools page their output under a token budget. `memory_ge
 
 `memory_get_artifact`, `memory_get_event` and `memory_query` accept an event id, a full sha256 hash, or a hash prefix of at least 8 hex characters, resolved only among outputs the caller can see.
 
+With `export_dir` set, an externalized output is also written to that directory, and its preview and masked note name the file. An agent with a code or file tool can then process the whole output in its own environment instead of reading it through the context, which is where the LOCA-bench paper found the largest gains (programmatic tool calling).
+
 Every tool result is labeled as archived data.
 
 Loop control:
