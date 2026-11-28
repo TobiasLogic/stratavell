@@ -7,7 +7,7 @@ import sys
 import time
 
 FLAG_KEYS = ("groundtruth_workspace", "local_db", "/files/")
-MEMORY = ("memory_search", "memory_expand", "memory_get_event", "memory_get_artifact", "memory_get_task_state", "memory_get_summary_lineage", "memory_stats", "memory_update_task")
+MEMORY = ("memory_search", "memory_query", "memory_expand", "memory_get_event", "memory_get_artifact", "memory_get_task_state", "memory_get_summary_lineage", "memory_stats", "memory_update_task")
 
 
 def manifest(path):

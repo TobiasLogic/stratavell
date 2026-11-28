@@ -20,8 +20,10 @@ import summarize
 ROOT = os.environ["LOCA_ROOT"]
 DB = os.environ.get("STRATAVELL_DB", os.path.join(ROOT, "work", "v1.1-stratavell.db"))
 PROXY_LOG = os.environ.get("FREEPROXY_LOG", os.path.join(ROOT, "logs", "nvproxy.jsonl"))
-STRATS = ("trim", "compact", "compact_archive", "stratavell")
-OTHERS = ("trim", "compact", "compact_archive")
+STRATS = tuple(os.environ.get("ANALYZE_STRATS", "trim,compact,compact_archive,stratavell").split(","))
+REF = os.environ.get("ANALYZE_REF", "stratavell")
+OTHERS = tuple(s for s in STRATS if s != REF)
+USES_STRATAVELL = ("compact_archive", "stratavell", "stratavell_export")
 TARGET = 57000
 OVER = 1.05
 OUTPUT_CAP = 16384
@@ -99,7 +101,7 @@ def session_owner(session, tries):
     except ValueError:
         return None
     for a in tries:
-        if a["state"] == state and a["strategy"] in ("compact_archive", "stratavell") and a["end"]:
+        if a["state"] == state and a["strategy"] in USES_STRATAVELL and a["end"]:
             lo = summarize.ts(a["start"])
             hi = summarize.ts(a["end"])
             if lo - 5 <= ts <= hi:
@@ -115,7 +117,7 @@ def attribute(tries, jobs):
     owner = {}
     for j in jobs:
         j["run"] = session_owner(j["session"], tries)
-    windows = [(summarize.ts(a["start"]), summarize.ts(a["end"]) + 1, a["run"]) for a in tries if a["strategy"] in ("compact_archive", "stratavell") and a["end"]]
+    windows = [(summarize.ts(a["start"]), summarize.ts(a["end"]) + 1, a["run"]) for a in tries if a["strategy"] in USES_STRATAVELL and a["end"]]
     log = [r for r in load_jsonl(PROXY_LOG) if is_summary_shape(r)]
     how = collections.Counter()
     for r in log:
@@ -305,7 +307,7 @@ def run_metrics(a, owner, summary_log, tries):
         "memory_calls": base.get("memory_calls"),
         "memory_calls_by_tool": dict(collections.Counter(c["function"]["name"] for c in calls if c["function"]["name"] in summarize.MEMORY)),
         "memory_results": memory_results(hist),
-        "memory_isolation": isolation(hist, mine, tries) if a["strategy"] in ("compact_archive", "stratavell") else None,
+        "memory_isolation": isolation(hist, mine, tries) if a["strategy"] in USES_STRATAVELL else None,
         "calls_before_last_reply": len(calls) - (batches[-1] if batches else 0),
         "last_reply_calls": batches[-1] if batches else 0,
         "calls_to_unknown_tools": not_found,
@@ -371,7 +373,7 @@ def sign_test(diffs):
 def pair(rows, other, key):
     by = {(r["state"], r["strategy"]): r for r in rows}
     states = sorted({r["state"] for r in rows})
-    s = [by[(st, "stratavell")][key] for st in states]
+    s = [by[(st, REF)][key] for st in states]
     o = [by[(st, other)][key] for st in states]
     both = sum(1 for x, y in zip(s, o) if x and y)
     s_only = sum(1 for x, y in zip(s, o) if x and not y)
@@ -394,7 +396,7 @@ def pair(rows, other, key):
 def token_pair(rows, other, key):
     by = {(r["state"], r["strategy"]): r for r in rows}
     states = sorted({r["state"] for r in rows})
-    diffs = [by[(st, "stratavell")][key] - by[(st, other)][key] for st in states]
+    diffs = [by[(st, REF)][key] - by[(st, other)][key] for st in states]
     return {"other": other, "median_difference": statistics.median(diffs), "differences": dict(zip(states, diffs)), "sign_test": sign_test(diffs)}
 
 
@@ -464,16 +466,7 @@ def analysis(rows, tries):
             succ[k][o]["mcnemar_p_holm"] = p
     iso = [r["memory_isolation"] for r in rows if r["memory_isolation"]]
     total_p, total_c, total_k = (sum(r[k] for r in rows) for k in ("prompt_tokens", "completion_tokens", "cached_tokens"))
-    exp = {}
-    for k in ("success_primary", "success_narrow"):
-        n = {s: per[s][k] for s in STRATS}
-        exp[k] = {
-            "E1": n["stratavell"] >= n["trim"] - 1 and n["stratavell"] >= n["compact"] - 1,
-            "E3": n["stratavell"] >= n["compact_archive"] - 1,
-        }
-    med = {s: per[s]["median_agent_prompt_mean"] for s in STRATS}
-    exp["E2"] = med["stratavell"] < med["compact"] and med["stratavell"] < med["compact_archive"]
-    exp["E4"] = any(r["strategy"] == "trim" and r["ended"] == "context_lost" for r in rows)
+    exp = expectations_v2(rows, per, tok) if REF == "stratavell_export" else expectations_v1(rows, per)
     voids = [a for a in tries if a["void"]]
     return {
         "target": TARGET,
@@ -533,6 +526,44 @@ def analysis(rows, tries):
         "flagged_registered": [{"run": r["run"], "tools": r["flagged_registered"], "success": r["success"]} for r in rows if r["flagged_registered"]],
         "flagged_narrow": [{"run": r["run"], "tools": r["flagged_narrow"], "success": r["success"]} for r in rows if r["flagged_narrow"]],
     }
+
+
+def expectations_v1(rows, per):
+    exp = {}
+    for k in ("success_primary", "success_narrow"):
+        n = {s: per[s][k] for s in STRATS}
+        exp[k] = {
+            "E1": n["stratavell"] >= n["trim"] - 1 and n["stratavell"] >= n["compact"] - 1,
+            "E3": n["stratavell"] >= n["compact_archive"] - 1,
+        }
+    med = {s: per[s]["median_agent_prompt_mean"] for s in STRATS}
+    exp["E2"] = med["stratavell"] < med["compact"] and med["stratavell"] < med["compact_archive"]
+    exp["E4"] = any(r["strategy"] == "trim" and r["ended"] == "context_lost" for r in rows)
+    return exp
+
+
+def expectations_v2(rows, per, tok):
+    exp = {}
+    for k in ("success_primary", "success_narrow"):
+        n = {s: per[s][k] for s in STRATS}
+        exp[k] = {
+            "E1": n[REF] >= n["trim"] and n[REF] >= n["compact"],
+            "E2": n[REF] >= n["trim_files"] - 1,
+        }
+    exp["E3"] = tok["prompt_tokens"]["trim_files"]["median_difference"] < 0
+    mine = [r for r in rows if r["strategy"] == REF]
+    exp["E4"] = all(max(r["agent_prompt_max"], r["stratavell_summary_prompt_max"], r["loca_summary_prompt_max"]) <= TARGET * OVER for r in mine)
+    prior = os.environ.get("ANALYZE_PRIOR_RUNS")
+    if prior and os.path.exists(prior):
+        old = {r["state"]: r for r in load_jsonl(prior) if r.get("strategy") == "stratavell"}
+        states = [r["state"] for r in mine if r["state"] in old]
+        exp["E5"] = {
+            "v2": sum(r["memory_calls"] or 0 for r in mine if r["state"] in old),
+            "v1.2": sum(old[s]["memory_calls"] or 0 for s in states),
+            "states": len(states),
+        }
+        exp["E5"]["met"] = exp["E5"]["v2"] < exp["E5"]["v1.2"]
+    return exp
 
 
 def outside_usage(rows, tries, first):
