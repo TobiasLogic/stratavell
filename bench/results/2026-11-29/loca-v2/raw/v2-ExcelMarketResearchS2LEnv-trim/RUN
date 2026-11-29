@@ -1,0 +1,13 @@
+name=v2-ExcelMarketResearchS2LEnv-trim
+start=2026-11-29T03:38:18Z
+load_start=1.68 0.90 0.88
+stratavell_url=
+stratavell_window=
+stratavell_mode=
+stratavell_export_dir=
+loca_offload_dir=
+args=-c /mnt/storage/code2/loca/work/configs/ExcelMarketResearchS2LEnv.json -s react -m nvidia/nemotron-3-ultra-550b-a55b:free --max-tool-uses 100 --max-tokens 16384 --max-context-size 73342 
+end=2026-11-29T03:40:31Z
+load_end=0.79 0.78 0.83
+preflight=0
+exit=0

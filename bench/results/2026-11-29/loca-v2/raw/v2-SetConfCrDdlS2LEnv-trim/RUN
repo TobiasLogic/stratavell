@@ -1,0 +1,13 @@
+name=v2-SetConfCrDdlS2LEnv-trim
+start=2026-11-29T03:02:42Z
+load_start=0.52 0.47 0.66
+stratavell_url=
+stratavell_window=
+stratavell_mode=
+stratavell_export_dir=
+loca_offload_dir=
+args=-c /mnt/storage/code2/loca/work/configs/SetConfCrDdlS2LEnv.json -s react -m nvidia/nemotron-3-ultra-550b-a55b:free --max-tool-uses 100 --max-tokens 16384 --max-context-size 73797 
+end=2026-11-29T03:17:54Z
+load_end=0.28 0.43 0.68
+preflight=0
+exit=0

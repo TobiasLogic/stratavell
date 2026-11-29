@@ -426,6 +426,7 @@ def analysis(rows, tries):
             "memory_calls_in_tool_cap_runs_max": max((r["memory_calls"] or 0 for r in rs if r["ended"] == "tool_cap"), default=0),
             "memory_results": dict(sum((collections.Counter(r["memory_results"]) for r in rs), collections.Counter())),
             "tool_calls": sum(r["tool_calls"] for r in rs),
+            "tool_calls_per_agent_request": round(sum(r["tool_calls"] for r in rs) / max(1, sum(r["agent_requests"] for r in rs)), 2),
             "minutes": round(sum(r["minutes"] or 0 for r in rs), 1),
             "capped_replies": sum(r["capped_agent_replies"] + r["capped_summary_replies"] for r in rs),
             "failed_requests": sum(sum(r["failed_requests"].values()) for r in rs),
@@ -615,7 +616,7 @@ def copy_raw(rows, out):
 def main():
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
-    order = json.load(open(os.path.join(HERE, "order-v1.json")))
+    order = json.load(open(os.path.join(HERE, os.environ.get("SCHEDULE_ORDER", "order-v1.json"))))
     tries = []
     chosen = []
     for item in order:
@@ -644,7 +645,7 @@ def main():
         "ambiguous": sum(1 for r in summary_requests if owner.get(round(r["t"], 4)) == "ambiguous"),
         "unmatched": sum(1 for r in summary_requests if owner.get(round(r["t"], 4)) is None),
         "trim_runs_with_summary_requests_left": sum(1 for r in rows if r["strategy"] == "trim" and r["loca_summary_requests"]),
-        "stratavell_runs_with_loca_summary_requests": sum(1 for r in rows if r["strategy"] == "stratavell" and r["loca_summary_requests"]),
+        "stratavell_runs_with_loca_summary_requests": sum(1 for r in rows if r["strategy"] == REF and r["loca_summary_requests"]),
     }
     res = analysis(rows, tries)
     res["attribution_check"] = check

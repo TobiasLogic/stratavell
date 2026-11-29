@@ -1,0 +1,41 @@
+{
+ "sessions": 16,
+ "sessions_with_unique_terms": 11,
+ "unique_terms": 33,
+ "sessions_with_summaries": 12,
+ "sessions_with_unshared_blobs": 16,
+ "sessions_with_a_pending_call_closed_before_assembly": 15,
+ "controls": {
+  "own event read": 16,
+  "own summary expanded": 12,
+  "own unique term found by search": 33
+ },
+ "probes": {
+  "memory_get_event with another session's event id": 240,
+  "memory_get_artifact with another session's event id": 240,
+  "memory_expand with another session's event id": 240,
+  "memory_search for another session's event id": 240,
+  "memory_expand with another session's summary id": 180,
+  "memory_get_summary_lineage with another session's summary id": 180,
+  "memory_get_artifact with a hash only another session holds": 240,
+  "memory_search for a term only another session contains": 495,
+  "assembled context": 16,
+  "memory_get_task_state": 16,
+  "memory_stats": 16
+ },
+ "probes_total": 2103,
+ "failures": [],
+ "database_checks": {
+  "summary sources in another session": 0,
+  "jobs whose summary is in another session": 0,
+  "summaries whose job is in another session": 0,
+  "blob references whose event is in another session": 0,
+  "search documents whose event is in another session": 0,
+  "search documents whose summary is in another session": 0,
+  "path records whose event is in another session": 0,
+  "symbol records whose event is in another session": 0,
+  "task items whose source event is in another session": 0,
+  "grants": 0,
+  "events not private": 0
+ }
+}

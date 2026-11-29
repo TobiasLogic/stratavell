@@ -137,8 +137,9 @@ def main():
         if p["event"]:
             r = agents[me].tool("memory_get_event", {"id": p["event"], "offset": 0})
             controls["own event read"] += 1
-            if not r.get("text", "").startswith("[memory_get_event"):
-                failures.append({"from": me, "probe": "control: own event read refused"})
+            text = r.get("text", "")
+            if not (text.startswith("[memory_get_event") or text.startswith("this exact memory_get_event request was already answered")):
+                failures.append({"from": me, "probe": "control: own event read refused", "reply": text[:240]})
         if p["summary"]:
             r = agents[me].tool("memory_expand", {"id": p["summary"]})
             controls["own summary expanded"] += 1

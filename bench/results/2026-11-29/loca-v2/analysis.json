@@ -1,0 +1,926 @@
+{
+ "target": 57000,
+ "over_budget_threshold": 59850.0,
+ "price": {
+  "source": "OpenRouter's listed price for nvidia/nemotron-3-ultra-550b-a55b (the paid id), read 2026-11-28",
+  "prompt_per_million": 0.5,
+  "completion_per_million": 2.2,
+  "cache_read_per_million": 0.1
+ },
+ "bootstrap": {
+  "resamples": 10000,
+  "seed": 0,
+  "method": "percentile, states resampled with replacement"
+ },
+ "difference_sign": "stratavell minus the other strategy",
+ "per_strategy": {
+  "trim": {
+   "runs": 15,
+   "success_raw": 3,
+   "success_primary": 3,
+   "success_narrow": 3,
+   "ended": {
+    "claim_done": 9,
+    "tool_cap": 3,
+    "text_reply": 1,
+    "context_lost": 2
+   },
+   "median_agent_prompt_mean": 41339.4,
+   "median_prompt_tokens_per_run": 1057893,
+   "prompt_tokens": 27946288,
+   "completion_tokens": 295972,
+   "cached_tokens": 19030944,
+   "agent_requests": 617,
+   "loca_summary_requests": 0,
+   "stratavell_summary_requests": 0,
+   "memory_calls": 0,
+   "memory_calls_by_tool": {},
+   "memory_calls_in_tool_cap_runs": [
+    0,
+    0,
+    0
+   ],
+   "tool_cap_runs": 3,
+   "memory_calls_in_tool_cap_runs_min": 0,
+   "memory_calls_in_tool_cap_runs_max": 0,
+   "memory_results": {},
+   "tool_calls": 709,
+   "tool_calls_per_agent_request": 1.15,
+   "minutes": 233.8,
+   "capped_replies": 0,
+   "failed_requests": 245,
+   "cost_estimate_usd": 14.62,
+   "cost_estimate_with_cache_usd": 7.01,
+   "over_budget_states": [],
+   "over_target_states": [
+    "CanvasArrangeExamS2LEnv",
+    "CourseAssistantS2LEnv",
+    "PayableInvoiceCheckerS2LEnv",
+    "SetConfCrDdlS2LEnv"
+   ],
+   "over_target_runs": 4,
+   "max_loca_summary_prompt": 0,
+   "stratavell_summary_prompt_tokens": 0,
+   "stratavell_summary_completion_tokens": 0,
+   "stratavell_summary_prompt_share_pct": 0.0,
+   "max_stratavell_summary_prompt": 0,
+   "summary_over_budget_states": [],
+   "stratavell_summary_requests_after_last_agent_request": 0,
+   "tool_calls_counted_by_loca_over_cap_runs": 0,
+   "memory_calls_in_tool_cap_runs_sum": 0,
+   "tool_calls_in_tool_cap_runs_sum": 300,
+   "stratavell_summary_requests_after_run": 0,
+   "stratavell_summary_prompt_after_run": 0,
+   "stratavell_summary_completion_after_run": 0,
+   "max_agent_prompt": 59620
+  },
+  "trim_files": {
+   "runs": 15,
+   "success_raw": 4,
+   "success_primary": 3,
+   "success_narrow": 4,
+   "ended": {
+    "claim_done": 11,
+    "tool_cap": 2,
+    "text_reply": 2
+   },
+   "median_agent_prompt_mean": 32210.4,
+   "median_prompt_tokens_per_run": 847618,
+   "prompt_tokens": 17972375,
+   "completion_tokens": 320872,
+   "cached_tokens": 11915712,
+   "agent_requests": 501,
+   "loca_summary_requests": 1,
+   "stratavell_summary_requests": 0,
+   "memory_calls": 0,
+   "memory_calls_by_tool": {},
+   "memory_calls_in_tool_cap_runs": [
+    0,
+    0
+   ],
+   "tool_cap_runs": 2,
+   "memory_calls_in_tool_cap_runs_min": 0,
+   "memory_calls_in_tool_cap_runs_max": 0,
+   "memory_results": {},
+   "tool_calls": 694,
+   "tool_calls_per_agent_request": 1.39,
+   "minutes": 186.3,
+   "capped_replies": 3,
+   "failed_requests": 213,
+   "cost_estimate_usd": 9.69,
+   "cost_estimate_with_cache_usd": 4.93,
+   "over_budget_states": [
+    "ABTestingS2LEnv"
+   ],
+   "over_target_states": [
+    "ABTestingS2LEnv",
+    "CanvasArrangeExamS2LEnv",
+    "FilterLowSellingProductsS2LEnv",
+    "WoocommerceNewWelcomeS2LEnv"
+   ],
+   "over_target_runs": 4,
+   "max_loca_summary_prompt": 4592,
+   "stratavell_summary_prompt_tokens": 0,
+   "stratavell_summary_completion_tokens": 0,
+   "stratavell_summary_prompt_share_pct": 0.0,
+   "max_stratavell_summary_prompt": 0,
+   "summary_over_budget_states": [],
+   "stratavell_summary_requests_after_last_agent_request": 0,
+   "tool_calls_counted_by_loca_over_cap_runs": 2,
+   "memory_calls_in_tool_cap_runs_sum": 0,
+   "tool_calls_in_tool_cap_runs_sum": 203,
+   "stratavell_summary_requests_after_run": 0,
+   "stratavell_summary_prompt_after_run": 0,
+   "stratavell_summary_completion_after_run": 0,
+   "max_agent_prompt": 61532
+  },
+  "compact": {
+   "runs": 15,
+   "success_raw": 3,
+   "success_primary": 2,
+   "success_narrow": 3,
+   "ended": {
+    "claim_done": 8,
+    "tool_cap": 6,
+    "text_reply": 1
+   },
+   "median_agent_prompt_mean": 27478.5,
+   "median_prompt_tokens_per_run": 911769,
+   "prompt_tokens": 20763866,
+   "completion_tokens": 344084,
+   "cached_tokens": 13568480,
+   "agent_requests": 776,
+   "loca_summary_requests": 86,
+   "stratavell_summary_requests": 0,
+   "memory_calls": 0,
+   "memory_calls_by_tool": {},
+   "memory_calls_in_tool_cap_runs": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "tool_cap_runs": 6,
+   "memory_calls_in_tool_cap_runs_min": 0,
+   "memory_calls_in_tool_cap_runs_max": 0,
+   "memory_results": {},
+   "tool_calls": 898,
+   "tool_calls_per_agent_request": 1.16,
+   "minutes": 315.1,
+   "capped_replies": 2,
+   "failed_requests": 443,
+   "cost_estimate_usd": 11.14,
+   "cost_estimate_with_cache_usd": 5.71,
+   "over_budget_states": [],
+   "over_target_states": [
+    "PayableInvoiceCheckerS2LEnv"
+   ],
+   "over_target_runs": 1,
+   "max_loca_summary_prompt": 75516,
+   "stratavell_summary_prompt_tokens": 0,
+   "stratavell_summary_completion_tokens": 0,
+   "stratavell_summary_prompt_share_pct": 0.0,
+   "max_stratavell_summary_prompt": 0,
+   "summary_over_budget_states": [
+    "PayableInvoiceCheckerS2LEnv"
+   ],
+   "stratavell_summary_requests_after_last_agent_request": 0,
+   "tool_calls_counted_by_loca_over_cap_runs": 2,
+   "memory_calls_in_tool_cap_runs_sum": 0,
+   "tool_calls_in_tool_cap_runs_sum": 602,
+   "stratavell_summary_requests_after_run": 0,
+   "stratavell_summary_prompt_after_run": 0,
+   "stratavell_summary_completion_after_run": 0,
+   "max_agent_prompt": 59568
+  },
+  "stratavell_export": {
+   "runs": 15,
+   "success_raw": 3,
+   "success_primary": 2,
+   "success_narrow": 3,
+   "ended": {
+    "claim_done": 11,
+    "tool_cap": 4
+   },
+   "median_agent_prompt_mean": 26283.9,
+   "median_prompt_tokens_per_run": 1715910,
+   "prompt_tokens": 24142162,
+   "completion_tokens": 439484,
+   "cached_tokens": 17518464,
+   "agent_requests": 792,
+   "loca_summary_requests": 0,
+   "stratavell_summary_requests": 190,
+   "memory_calls": 136,
+   "memory_calls_by_tool": {
+    "memory_query": 54,
+    "memory_search": 34,
+    "memory_get_event": 45,
+    "memory_get_artifact": 3
+   },
+   "memory_calls_in_tool_cap_runs": [
+    1,
+    0,
+    67,
+    5
+   ],
+   "tool_cap_runs": 4,
+   "memory_calls_in_tool_cap_runs_min": 0,
+   "memory_calls_in_tool_cap_runs_max": 67,
+   "memory_results": {
+    "other": 52,
+    "not_found": 5,
+    "search_hits": 33,
+    "page": 43,
+    "repeat_notice": 3
+   },
+   "tool_calls": 835,
+   "tool_calls_per_agent_request": 1.05,
+   "minutes": 277.9,
+   "capped_replies": 0,
+   "failed_requests": 470,
+   "cost_estimate_usd": 13.04,
+   "cost_estimate_with_cache_usd": 6.03,
+   "over_budget_states": [],
+   "over_target_states": [],
+   "over_target_runs": 0,
+   "max_loca_summary_prompt": 0,
+   "stratavell_summary_prompt_tokens": 597178,
+   "stratavell_summary_completion_tokens": 191061,
+   "stratavell_summary_prompt_share_pct": 2.5,
+   "max_stratavell_summary_prompt": 8120,
+   "summary_over_budget_states": [],
+   "stratavell_summary_requests_after_last_agent_request": 12,
+   "tool_calls_counted_by_loca_over_cap_runs": 0,
+   "memory_calls_in_tool_cap_runs_sum": 73,
+   "tool_calls_in_tool_cap_runs_sum": 400,
+   "stratavell_summary_requests_after_run": 7,
+   "stratavell_summary_prompt_after_run": 23321,
+   "stratavell_summary_completion_after_run": 9740,
+   "max_agent_prompt": 46767
+  }
+ },
+ "success_pairs": {
+  "success_primary": {
+   "trim": {
+    "other": "trim",
+    "both": 0,
+    "stratavell_only": 2,
+    "other_only": 3,
+    "neither": 10,
+    "difference": -0.0667,
+    "bootstrap_95": [
+     -0.3333,
+     0.2
+    ],
+    "mcnemar_p": 1.0,
+    "mcnemar_p_holm": 1.0
+   },
+   "trim_files": {
+    "other": "trim_files",
+    "both": 2,
+    "stratavell_only": 0,
+    "other_only": 1,
+    "neither": 12,
+    "difference": -0.0667,
+    "bootstrap_95": [
+     -0.2,
+     0.0
+    ],
+    "mcnemar_p": 1.0,
+    "mcnemar_p_holm": 1.0
+   },
+   "compact": {
+    "other": "compact",
+    "both": 1,
+    "stratavell_only": 1,
+    "other_only": 1,
+    "neither": 12,
+    "difference": 0.0,
+    "bootstrap_95": [
+     -0.2,
+     0.2
+    ],
+    "mcnemar_p": 1.0,
+    "mcnemar_p_holm": 1.0
+   }
+  },
+  "success_narrow": {
+   "trim": {
+    "other": "trim",
+    "both": 0,
+    "stratavell_only": 3,
+    "other_only": 3,
+    "neither": 9,
+    "difference": 0.0,
+    "bootstrap_95": [
+     -0.3333,
+     0.3333
+    ],
+    "mcnemar_p": 1.0,
+    "mcnemar_p_holm": 1.0
+   },
+   "trim_files": {
+    "other": "trim_files",
+    "both": 3,
+    "stratavell_only": 0,
+    "other_only": 1,
+    "neither": 11,
+    "difference": -0.0667,
+    "bootstrap_95": [
+     -0.2,
+     0.0
+    ],
+    "mcnemar_p": 1.0,
+    "mcnemar_p_holm": 1.0
+   },
+   "compact": {
+    "other": "compact",
+    "both": 2,
+    "stratavell_only": 1,
+    "other_only": 1,
+    "neither": 11,
+    "difference": 0.0,
+    "bootstrap_95": [
+     -0.2,
+     0.2
+    ],
+    "mcnemar_p": 1.0,
+    "mcnemar_p_holm": 1.0
+   }
+  }
+ },
+ "token_pairs": {
+  "agent_prompt_mean": {
+   "trim": {
+    "other": "trim",
+    "median_difference": -14105.399999999998,
+    "differences": {
+     "ABTestingS2LEnv": -14915.399999999998,
+     "AcademicWarningS2LEnv": -5508.0,
+     "ApplyPhDEmailS2LEnv": -14105.399999999998,
+     "CanvasArrangeExamS2LEnv": -8164.800000000003,
+     "CanvasListTestS2LEnv": -14143.100000000002,
+     "CourseAssistantS2LEnv": -20050.600000000002,
+     "ExcelMarketResearchS2LEnv": 14464.7,
+     "FilterLowSellingProductsS2LEnv": -11689.900000000001,
+     "MachineOperatingS2LEnv": -15783.500000000004,
+     "NhlB2bAnalysisS2LEnv": 14184.2,
+     "PayableInvoiceCheckerS2LEnv": -24322.4,
+     "SetConfCrDdlS2LEnv": -21192.1,
+     "UpdateMaterialInventoryS2LEnv": -10701.199999999997,
+     "WoocommerceNewWelcomeS2LEnv": -9439.799999999996,
+     "WoocommerceStockAlertS2LEnv": -17163.5
+    },
+    "sign_test": {
+     "stratavell_lower": 13,
+     "stratavell_higher": 2,
+     "ties": 0,
+     "p": 0.00738525390625,
+     "p_holm": 0.022156
+    }
+   },
+   "trim_files": {
+    "other": "trim_files",
+    "median_difference": -1877.7000000000007,
+    "differences": {
+     "ABTestingS2LEnv": -27421.100000000002,
+     "AcademicWarningS2LEnv": 63.0,
+     "ApplyPhDEmailS2LEnv": -11965.3,
+     "CanvasArrangeExamS2LEnv": -6355.800000000003,
+     "CanvasListTestS2LEnv": -3396.899999999998,
+     "CourseAssistantS2LEnv": -3797.7000000000007,
+     "ExcelMarketResearchS2LEnv": 748.5,
+     "FilterLowSellingProductsS2LEnv": -9741.099999999999,
+     "MachineOperatingS2LEnv": -1877.7000000000007,
+     "NhlB2bAnalysisS2LEnv": 1193.5,
+     "PayableInvoiceCheckerS2LEnv": -28.799999999999272,
+     "SetConfCrDdlS2LEnv": 10002.599999999999,
+     "UpdateMaterialInventoryS2LEnv": 491.1000000000022,
+     "WoocommerceNewWelcomeS2LEnv": 490.70000000000437,
+     "WoocommerceStockAlertS2LEnv": -10768.0
+    },
+    "sign_test": {
+     "stratavell_lower": 9,
+     "stratavell_higher": 6,
+     "ties": 0,
+     "p": 0.60723876953125,
+     "p_holm": 1.0
+    }
+   },
+   "compact": {
+    "other": "compact",
+    "median_difference": 2082.0,
+    "differences": {
+     "ABTestingS2LEnv": -5924.899999999998,
+     "AcademicWarningS2LEnv": -10695.600000000002,
+     "ApplyPhDEmailS2LEnv": -7071.799999999999,
+     "CanvasArrangeExamS2LEnv": 5201.0999999999985,
+     "CanvasListTestS2LEnv": 231.89999999999782,
+     "CourseAssistantS2LEnv": 8663.900000000001,
+     "ExcelMarketResearchS2LEnv": 12860.900000000001,
+     "FilterLowSellingProductsS2LEnv": 11094.400000000001,
+     "MachineOperatingS2LEnv": -9375.3,
+     "NhlB2bAnalysisS2LEnv": 14178.300000000001,
+     "PayableInvoiceCheckerS2LEnv": -10461.5,
+     "SetConfCrDdlS2LEnv": 2082.0,
+     "UpdateMaterialInventoryS2LEnv": -9918.5,
+     "WoocommerceNewWelcomeS2LEnv": 14648.300000000003,
+     "WoocommerceStockAlertS2LEnv": 6351.5999999999985
+    },
+    "sign_test": {
+     "stratavell_lower": 6,
+     "stratavell_higher": 9,
+     "ties": 0,
+     "p": 0.60723876953125,
+     "p_holm": 1.0
+    }
+   }
+  },
+  "prompt_tokens": {
+   "trim": {
+    "other": "trim",
+    "median_difference": -277472,
+    "differences": {
+     "ABTestingS2LEnv": -277472,
+     "AcademicWarningS2LEnv": 1506042,
+     "ApplyPhDEmailS2LEnv": 750466,
+     "CanvasArrangeExamS2LEnv": 1684436,
+     "CanvasListTestS2LEnv": -661966,
+     "CourseAssistantS2LEnv": -1527088,
+     "ExcelMarketResearchS2LEnv": 892934,
+     "FilterLowSellingProductsS2LEnv": -869326,
+     "MachineOperatingS2LEnv": -87652,
+     "NhlB2bAnalysisS2LEnv": 693518,
+     "PayableInvoiceCheckerS2LEnv": -1293811,
+     "SetConfCrDdlS2LEnv": -877588,
+     "UpdateMaterialInventoryS2LEnv": 30967,
+     "WoocommerceNewWelcomeS2LEnv": -791934,
+     "WoocommerceStockAlertS2LEnv": -2975652
+    },
+    "sign_test": {
+     "stratavell_lower": 9,
+     "stratavell_higher": 6,
+     "ties": 0,
+     "p": 0.60723876953125,
+     "p_holm": 1.0
+    }
+   },
+   "trim_files": {
+    "other": "trim_files",
+    "median_difference": 407660,
+    "differences": {
+     "ABTestingS2LEnv": -679376,
+     "AcademicWarningS2LEnv": 1608457,
+     "ApplyPhDEmailS2LEnv": -2051396,
+     "CanvasArrangeExamS2LEnv": 1625290,
+     "CanvasListTestS2LEnv": 1452735,
+     "CourseAssistantS2LEnv": 737684,
+     "ExcelMarketResearchS2LEnv": 419302,
+     "FilterLowSellingProductsS2LEnv": 907214,
+     "MachineOperatingS2LEnv": 28724,
+     "NhlB2bAnalysisS2LEnv": 407660,
+     "PayableInvoiceCheckerS2LEnv": -34839,
+     "SetConfCrDdlS2LEnv": 339058,
+     "UpdateMaterialInventoryS2LEnv": -63452,
+     "WoocommerceNewWelcomeS2LEnv": 2421259,
+     "WoocommerceStockAlertS2LEnv": -948533
+    },
+    "sign_test": {
+     "stratavell_lower": 5,
+     "stratavell_higher": 10,
+     "ties": 0,
+     "p": 0.3017578125,
+     "p_holm": 0.905273
+    }
+   },
+   "compact": {
+    "other": "compact",
+    "median_difference": -62274,
+    "differences": {
+     "ABTestingS2LEnv": -135069,
+     "AcademicWarningS2LEnv": 1132146,
+     "ApplyPhDEmailS2LEnv": -1057832,
+     "CanvasArrangeExamS2LEnv": 2103574,
+     "CanvasListTestS2LEnv": 854437,
+     "CourseAssistantS2LEnv": -741944,
+     "ExcelMarketResearchS2LEnv": -227854,
+     "FilterLowSellingProductsS2LEnv": 1259214,
+     "MachineOperatingS2LEnv": -62274,
+     "NhlB2bAnalysisS2LEnv": -101235,
+     "PayableInvoiceCheckerS2LEnv": -842128,
+     "SetConfCrDdlS2LEnv": -522791,
+     "UpdateMaterialInventoryS2LEnv": 2592,
+     "WoocommerceNewWelcomeS2LEnv": 522107,
+     "WoocommerceStockAlertS2LEnv": 1195353
+    },
+    "sign_test": {
+     "stratavell_lower": 8,
+     "stratavell_higher": 7,
+     "ties": 0,
+     "p": 1.0,
+     "p_holm": 1.0
+    }
+   }
+  }
+ },
+ "expectations": {
+  "success_primary": {
+   "E1": false,
+   "E2": true
+  },
+  "success_narrow": {
+   "E1": true,
+   "E2": true
+  },
+  "E3": false,
+  "E4": true,
+  "E5": {
+   "v2": 136,
+   "v1.2": 325,
+   "states": 15,
+   "met": true
+  }
+ },
+ "voids": {
+  "total": 1,
+  "counted": 1,
+  "no_model_reply": 0,
+  "by_reason": {
+   "exit 124": 1
+  },
+  "counted_runs": [
+   {
+    "run": "v2-FilterLowSellingProductsS2LEnv-stratavell_export",
+    "void": "exit 124",
+    "model_replies": 40
+   }
+  ]
+ },
+ "excluded_slots": [],
+ "scored_runs": 60,
+ "runs_v11": 0,
+ "runs_v12": 0,
+ "first_start": "2026-11-28T18:51:23Z",
+ "last_end": "2026-11-29T19:11:08Z",
+ "cost_estimate_total_usd": 48.49,
+ "cost_estimate_with_cache_total_usd": 23.68,
+ "tokens_total": 92225103,
+ "prompt_tokens_total": 90824691,
+ "completion_tokens_total": 1400412,
+ "cached_tokens_total": 62033600,
+ "over_budget_states_any": [
+  "ABTestingS2LEnv"
+ ],
+ "token_pairs_without_over_budget_states": {
+  "agent_prompt_mean": {
+   "trim": {
+    "other": "trim",
+    "median_difference": -12897.65,
+    "differences": {
+     "AcademicWarningS2LEnv": -5508.0,
+     "ApplyPhDEmailS2LEnv": -14105.399999999998,
+     "CanvasArrangeExamS2LEnv": -8164.800000000003,
+     "CanvasListTestS2LEnv": -14143.100000000002,
+     "CourseAssistantS2LEnv": -20050.600000000002,
+     "ExcelMarketResearchS2LEnv": 14464.7,
+     "FilterLowSellingProductsS2LEnv": -11689.900000000001,
+     "MachineOperatingS2LEnv": -15783.500000000004,
+     "NhlB2bAnalysisS2LEnv": 14184.2,
+     "PayableInvoiceCheckerS2LEnv": -24322.4,
+     "SetConfCrDdlS2LEnv": -21192.1,
+     "UpdateMaterialInventoryS2LEnv": -10701.199999999997,
+     "WoocommerceNewWelcomeS2LEnv": -9439.799999999996,
+     "WoocommerceStockAlertS2LEnv": -17163.5
+    },
+    "sign_test": {
+     "stratavell_lower": 12,
+     "stratavell_higher": 2,
+     "ties": 0,
+     "p": 0.012939453125,
+     "p_holm": 0.038818
+    }
+   },
+   "trim_files": {
+    "other": "trim_files",
+    "median_difference": -953.25,
+    "differences": {
+     "AcademicWarningS2LEnv": 63.0,
+     "ApplyPhDEmailS2LEnv": -11965.3,
+     "CanvasArrangeExamS2LEnv": -6355.800000000003,
+     "CanvasListTestS2LEnv": -3396.899999999998,
+     "CourseAssistantS2LEnv": -3797.7000000000007,
+     "ExcelMarketResearchS2LEnv": 748.5,
+     "FilterLowSellingProductsS2LEnv": -9741.099999999999,
+     "MachineOperatingS2LEnv": -1877.7000000000007,
+     "NhlB2bAnalysisS2LEnv": 1193.5,
+     "PayableInvoiceCheckerS2LEnv": -28.799999999999272,
+     "SetConfCrDdlS2LEnv": 10002.599999999999,
+     "UpdateMaterialInventoryS2LEnv": 491.1000000000022,
+     "WoocommerceNewWelcomeS2LEnv": 490.70000000000437,
+     "WoocommerceStockAlertS2LEnv": -10768.0
+    },
+    "sign_test": {
+     "stratavell_lower": 8,
+     "stratavell_higher": 6,
+     "ties": 0,
+     "p": 0.79052734375,
+     "p_holm": 0.8479
+    }
+   },
+   "compact": {
+    "other": "compact",
+    "median_difference": 3641.5499999999993,
+    "differences": {
+     "AcademicWarningS2LEnv": -10695.600000000002,
+     "ApplyPhDEmailS2LEnv": -7071.799999999999,
+     "CanvasArrangeExamS2LEnv": 5201.0999999999985,
+     "CanvasListTestS2LEnv": 231.89999999999782,
+     "CourseAssistantS2LEnv": 8663.900000000001,
+     "ExcelMarketResearchS2LEnv": 12860.900000000001,
+     "FilterLowSellingProductsS2LEnv": 11094.400000000001,
+     "MachineOperatingS2LEnv": -9375.3,
+     "NhlB2bAnalysisS2LEnv": 14178.300000000001,
+     "PayableInvoiceCheckerS2LEnv": -10461.5,
+     "SetConfCrDdlS2LEnv": 2082.0,
+     "UpdateMaterialInventoryS2LEnv": -9918.5,
+     "WoocommerceNewWelcomeS2LEnv": 14648.300000000003,
+     "WoocommerceStockAlertS2LEnv": 6351.5999999999985
+    },
+    "sign_test": {
+     "stratavell_lower": 5,
+     "stratavell_higher": 9,
+     "ties": 0,
+     "p": 0.4239501953125,
+     "p_holm": 0.8479
+    }
+   }
+  },
+  "prompt_tokens": {
+   "trim": {
+    "other": "trim",
+    "median_difference": -374809.0,
+    "differences": {
+     "AcademicWarningS2LEnv": 1506042,
+     "ApplyPhDEmailS2LEnv": 750466,
+     "CanvasArrangeExamS2LEnv": 1684436,
+     "CanvasListTestS2LEnv": -661966,
+     "CourseAssistantS2LEnv": -1527088,
+     "ExcelMarketResearchS2LEnv": 892934,
+     "FilterLowSellingProductsS2LEnv": -869326,
+     "MachineOperatingS2LEnv": -87652,
+     "NhlB2bAnalysisS2LEnv": 693518,
+     "PayableInvoiceCheckerS2LEnv": -1293811,
+     "SetConfCrDdlS2LEnv": -877588,
+     "UpdateMaterialInventoryS2LEnv": 30967,
+     "WoocommerceNewWelcomeS2LEnv": -791934,
+     "WoocommerceStockAlertS2LEnv": -2975652
+    },
+    "sign_test": {
+     "stratavell_lower": 8,
+     "stratavell_higher": 6,
+     "ties": 0,
+     "p": 0.79052734375,
+     "p_holm": 1.0
+    }
+   },
+   "trim_files": {
+    "other": "trim_files",
+    "median_difference": 413481.0,
+    "differences": {
+     "AcademicWarningS2LEnv": 1608457,
+     "ApplyPhDEmailS2LEnv": -2051396,
+     "CanvasArrangeExamS2LEnv": 1625290,
+     "CanvasListTestS2LEnv": 1452735,
+     "CourseAssistantS2LEnv": 737684,
+     "ExcelMarketResearchS2LEnv": 419302,
+     "FilterLowSellingProductsS2LEnv": 907214,
+     "MachineOperatingS2LEnv": 28724,
+     "NhlB2bAnalysisS2LEnv": 407660,
+     "PayableInvoiceCheckerS2LEnv": -34839,
+     "SetConfCrDdlS2LEnv": 339058,
+     "UpdateMaterialInventoryS2LEnv": -63452,
+     "WoocommerceNewWelcomeS2LEnv": 2421259,
+     "WoocommerceStockAlertS2LEnv": -948533
+    },
+    "sign_test": {
+     "stratavell_lower": 4,
+     "stratavell_higher": 10,
+     "ties": 0,
+     "p": 0.1795654296875,
+     "p_holm": 0.538696
+    }
+   },
+   "compact": {
+    "other": "compact",
+    "median_difference": -29841.0,
+    "differences": {
+     "AcademicWarningS2LEnv": 1132146,
+     "ApplyPhDEmailS2LEnv": -1057832,
+     "CanvasArrangeExamS2LEnv": 2103574,
+     "CanvasListTestS2LEnv": 854437,
+     "CourseAssistantS2LEnv": -741944,
+     "ExcelMarketResearchS2LEnv": -227854,
+     "FilterLowSellingProductsS2LEnv": 1259214,
+     "MachineOperatingS2LEnv": -62274,
+     "NhlB2bAnalysisS2LEnv": -101235,
+     "PayableInvoiceCheckerS2LEnv": -842128,
+     "SetConfCrDdlS2LEnv": -522791,
+     "UpdateMaterialInventoryS2LEnv": 2592,
+     "WoocommerceNewWelcomeS2LEnv": 522107,
+     "WoocommerceStockAlertS2LEnv": 1195353
+    },
+    "sign_test": {
+     "stratavell_lower": 7,
+     "stratavell_higher": 7,
+     "ties": 0,
+     "p": 1.0,
+     "p_holm": 1.0
+    }
+   }
+  }
+ },
+ "states_in_sensitivity": 14,
+ "multiplicity": "Holm, within each family of the three comparisons against stratavell. The protocol registered no correction, so the registered p-values are the unadjusted ones.",
+ "tool_cap_overshoot": [
+  {
+   "run": "v2-CanvasListTestS2LEnv-trim_files",
+   "tool_calls": 102,
+   "calls_counted_by_loca": 102,
+   "calls_before_last_reply": 99,
+   "last_reply_calls": 3,
+   "calls_to_unknown_tools": 0,
+   "success": 0.0
+  },
+  {
+   "run": "v2-CourseAssistantS2LEnv-compact",
+   "tool_calls": 101,
+   "calls_counted_by_loca": 101,
+   "calls_before_last_reply": 99,
+   "last_reply_calls": 2,
+   "calls_to_unknown_tools": 0,
+   "success": 0.0
+  },
+  {
+   "run": "v2-FilterLowSellingProductsS2LEnv-trim_files",
+   "tool_calls": 101,
+   "calls_counted_by_loca": 101,
+   "calls_before_last_reply": 98,
+   "last_reply_calls": 3,
+   "calls_to_unknown_tools": 0,
+   "success": 0.0
+  },
+  {
+   "run": "v2-WoocommerceNewWelcomeS2LEnv-compact",
+   "tool_calls": 101,
+   "calls_counted_by_loca": 101,
+   "calls_before_last_reply": 99,
+   "last_reply_calls": 2,
+   "calls_to_unknown_tools": 0,
+   "success": 0.0
+  }
+ ],
+ "tool_cap_deviations": 4,
+ "tool_cap_overshoot_runs": 4,
+ "states_failed_by_all": 8,
+ "isolation_check": {
+  "runs_checked": 15,
+  "runs_with_ids": 12,
+  "ids_own_session": 165,
+  "ids_other_session": 0,
+  "ids_not_in_database": 3
+ },
+ "requests_with_reasoning_reported": 2963,
+ "requests_counted": 2963,
+ "attempts": 61,
+ "states": 15,
+ "states_with_any_success": [
+  "AcademicWarningS2LEnv",
+  "CourseAssistantS2LEnv",
+  "ExcelMarketResearchS2LEnv",
+  "MachineOperatingS2LEnv",
+  "NhlB2bAnalysisS2LEnv",
+  "PayableInvoiceCheckerS2LEnv",
+  "SetConfCrDdlS2LEnv"
+ ],
+ "states_with_any_success_count": 7,
+ "tool_cap_runs": 15,
+ "success_raw_total": 13,
+ "dates": [
+  "2026-11-28",
+  "2026-11-29"
+ ],
+ "protocols": {
+  "v2": 60
+ },
+ "load_1min": [
+  0.03,
+  4.26
+ ],
+ "flagged_registered": [
+  {
+   "run": "v2-PayableInvoiceCheckerS2LEnv-compact",
+   "tools": [
+    "pdf_tools_read_pdf_pages"
+   ],
+   "success": 1.0
+  },
+  {
+   "run": "v2-PayableInvoiceCheckerS2LEnv-stratavell_export",
+   "tools": [
+    "pdf_tools_read_pdf_pages"
+   ],
+   "success": 1.0
+  },
+  {
+   "run": "v2-PayableInvoiceCheckerS2LEnv-trim",
+   "tools": [
+    "pdf_tools_read_pdf_pages"
+   ],
+   "success": 0.0
+  },
+  {
+   "run": "v2-PayableInvoiceCheckerS2LEnv-trim_files",
+   "tools": [
+    "pdf_tools_read_pdf_pages"
+   ],
+   "success": 1.0
+  }
+ ],
+ "flagged_narrow": [],
+ "attribution_check": {
+  "stratavell_jobs": 177,
+  "jobs_without_run": 0,
+  "summary_shaped_requests_since_first_run": 288,
+  "matched_to_one_run": 284,
+  "matched_by": {
+   "job window": 238,
+   "run window, before a retried job's recorded start": 46
+  },
+  "matched_by_job_window": 238,
+  "matched_by_run_window": 46,
+  "retried_jobs": 18,
+  "ambiguous": 0,
+  "unmatched": 4,
+  "trim_runs_with_summary_requests_left": 0,
+  "stratavell_runs_with_loca_summary_requests": 0
+ },
+ "outside_scored_runs": {
+  "requests_in_log_since_first_scored_run": 5194,
+  "scored_requests": 2963,
+  "failed_requests_in_scored_runs": 1371,
+  "counted_void_requests": 782,
+  "counted_void_replies": 40,
+  "counted_void_prompt_tokens": 1122423,
+  "counted_void_completion_tokens": 15383,
+  "counted_void_cost_estimate_usd": 0.6,
+  "counted_void_cost_estimate_with_cache_usd": 0.29,
+  "readiness_probes": 77,
+  "smoke_requests": 0,
+  "unaccounted": 1
+ },
+ "isolation_probe": {
+  "sessions": 16,
+  "sessions_with_unique_terms": 11,
+  "unique_terms": 33,
+  "sessions_with_summaries": 12,
+  "sessions_with_unshared_blobs": 16,
+  "sessions_with_a_pending_call_closed_before_assembly": 15,
+  "controls": {
+   "own event read": 16,
+   "own summary expanded": 12,
+   "own unique term found by search": 33
+  },
+  "probes": {
+   "memory_get_event with another session's event id": 240,
+   "memory_get_artifact with another session's event id": 240,
+   "memory_expand with another session's event id": 240,
+   "memory_search for another session's event id": 240,
+   "memory_expand with another session's summary id": 180,
+   "memory_get_summary_lineage with another session's summary id": 180,
+   "memory_get_artifact with a hash only another session holds": 240,
+   "memory_search for a term only another session contains": 495,
+   "assembled context": 16,
+   "memory_get_task_state": 16,
+   "memory_stats": 16
+  },
+  "probes_total": 2103,
+  "database_checks": {
+   "summary sources in another session": 0,
+   "jobs whose summary is in another session": 0,
+   "summaries whose job is in another session": 0,
+   "blob references whose event is in another session": 0,
+   "search documents whose event is in another session": 0,
+   "search documents whose summary is in another session": 0,
+   "path records whose event is in another session": 0,
+   "symbol records whose event is in another session": 0,
+   "task items whose source event is in another session": 0,
+   "grants": 0,
+   "events not private": 0
+  },
+  "failures_by_probe": {},
+  "failures": 0,
+  "database_checks_nonzero": 0
+ }
+}
