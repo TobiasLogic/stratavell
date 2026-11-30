@@ -44,7 +44,7 @@ type SearchHit struct {
 }
 
 var (
-	reQueryTok = regexp.MustCompile(`[A-Za-z0-9_]+`)
+	reQueryTok = regexp.MustCompile(`[\p{L}\p{N}\p{M}_]+`)
 	reIDTok    = regexp.MustCompile(`\b(?:ev|sm|tk)_[0-9A-Z]{26}\b`)
 	rePathTok  = regexp.MustCompile(`[A-Za-z0-9_\-./]+\.[A-Za-z0-9]{1,8}`)
 	stopwords  = map[string]bool{"the": true, "a": true, "an": true, "of": true, "to": true, "in": true, "and": true, "or": true, "is": true, "was": true, "what": true, "which": true, "for": true, "on": true, "did": true, "we": true, "it": true, "that": true, "this": true, "with": true, "how": true, "why": true, "where": true, "when": true, "be": true, "are": true, "do": true, "does": true, "i": true, "you": true, "me": true, "my": true, "our": true, "about": true, "from": true, "at": true, "by": true, "as": true, "if": true, "then": true, "there": true}
