@@ -26,8 +26,9 @@ API_ERRORS = ("API Error", "Error: Failed to get response after multiple retries
 BUDGET = json.load(open(os.path.join(HERE, "budget-v1.1.json")))
 
 
-def strategy(name, state):
+def strategy(name, state, run=None):
     b = BUDGET[state]
+    own = (lambda d: os.path.join(d, run)) if run else (lambda d: d)
     if name == "trim":
         return {}, ["--max-context-size", str(b["loca_max_context_size"])]
     if name == "compact":
@@ -38,10 +39,18 @@ def strategy(name, state):
     if name == "stratavell":
         return {"STRATAVELL_URL": STRATAVELL_URL, "STRATAVELL_WINDOW": str(b["stratavell_window"])}, []
     if name == "trim_files":
-        return {"LOCA_OFFLOAD_DIR": os.path.join(ROOT, "work", "offload")}, ["--max-context-size", str(b["loca_max_context_size"])]
+        return {"LOCA_OFFLOAD_DIR": own(os.path.join(ROOT, "work", "offload"))}, ["--max-context-size", str(b["loca_max_context_size"])]
     if name == "stratavell_export":
-        return {"STRATAVELL_URL": STRATAVELL_URL, "STRATAVELL_WINDOW": str(b["stratavell_window"]), "STRATAVELL_EXPORT_DIR": os.path.join(ROOT, "work", "exports")}, []
+        return {"STRATAVELL_URL": STRATAVELL_URL, "STRATAVELL_WINDOW": str(b["stratavell_window"]), "STRATAVELL_EXPORT_DIR": own(os.path.join(ROOT, "work", "exports"))}, []
+    if name == "stratavell_reasoning":
+        env, args = strategy("stratavell_export", state, run)
+        env["STRATAVELL_REASONING"] = "reasoning"
+        return env, args
     raise KeyError(name)
+
+
+def base_name(prefix, state, strat, rep=None):
+    return f"{prefix}-{state}-{strat}" + (f"-n{rep}" if rep else "")
 
 
 def today_count():
@@ -141,11 +150,11 @@ def replies(run_dir):
     return sum(1 for line in open(p) if '"status": 200' in line)
 
 
-def history(state, strat):
+def history(state, strat, rep=None):
     runs = os.path.join(ROOT, "work", "runs")
     seen = []
     for p in dict.fromkeys(PRIOR + [PREFIX]):
-        base = f"{p}-{state}-{strat}"
+        base = base_name(p, state, strat, rep)
         for d in [os.path.join(runs, base)] + glob.glob(os.path.join(runs, base + "-*")):
             m = manifest(os.path.join(d, "RUN"))
             if "exit" in m:
@@ -162,8 +171,8 @@ def history(state, strat):
     return valid, counted, free
 
 
-def next_name(state, strat, counted):
-    base = f"{PREFIX}-{state}-{strat}" + (f"-r{counted}" if counted else "")
+def next_name(state, strat, counted, rep=None):
+    base = base_name(PREFIX, state, strat, rep) + (f"-r{counted}" if counted else "")
     name, k = base, 0
     while os.path.exists(os.path.join(ROOT, "work", "runs", name)):
         k += 1
@@ -176,29 +185,33 @@ def main():
     configs = {c["name"]: c for c in json.load(open(os.path.join(HERE, "config-v1-64k.json")))["configurations"]}
     os.makedirs(os.path.join(ROOT, "work", "configs"), exist_ok=True)
     for item in order:
-        state, strat = item["state"], item["strategy"]
+        state, strat, rep = item["state"], item["strategy"], item.get("rep")
+        slot = f"{state} {strat}" + (f" n{rep}" if rep else "")
         cfg_path = os.path.join(ROOT, "work", "configs", f"{state}.json")
         if not os.path.exists(cfg_path):
             json.dump({"configurations": [configs[state]]}, open(cfg_path, "w"), indent=1)
-        env_extra, args = strategy(strat, state)
         streak = 0
         while True:
-            valid, counted, free = history(state, strat)
+            valid, counted, free = history(state, strat, rep)
             if valid:
-                print(f"{state} {strat}: valid run {os.path.basename(valid)}", flush=True)
+                print(f"{slot}: valid run {os.path.basename(valid)}", flush=True)
                 break
             if counted >= 3:
-                print(f"{state} {strat}: void after {counted} counted attempts, excluded", flush=True)
+                print(f"{slot}: void after {counted} counted attempts, excluded", flush=True)
                 break
-            wait_for_model()
-            wait_for_quota()
-            name = next_name(state, strat, counted)
+            name = next_name(state, strat, counted, rep)
+            env_extra, args = strategy(strat, state, name if rep else None)
             run_dir = os.path.join(ROOT, "work", "runs", name)
             env = dict(os.environ, **env_extra)
-            for k in ("STRATAVELL_URL", "STRATAVELL_MODE", "STRATAVELL_WINDOW", "STRATAVELL_EXPORT_DIR", "LOCA_OFFLOAD_DIR", "LOCA_OFFLOAD_TOKENS"):
+            for k in ("STRATAVELL_URL", "STRATAVELL_MODE", "STRATAVELL_WINDOW", "STRATAVELL_EXPORT_DIR", "STRATAVELL_REASONING", "STRATAVELL_POLICY", "LOCA_OFFLOAD_DIR", "LOCA_OFFLOAD_TOKENS"):
                 if k not in env_extra:
                     env.pop(k, None)
             cmd = [os.path.join(HERE, "run.sh"), name, "-c", cfg_path, "-s", "react", "-m", MODEL, "--max-tool-uses", TOOL_CAP, "--max-tokens", MAX_TOKENS] + args
+            if os.environ.get("SCHEDULE_DRY_RUN"):
+                print(json.dumps({"run": name, "env": {k: env[k] for k in sorted(env) if k.startswith(("STRATAVELL_", "LOCA_", "FREEPROXY_"))}, "cmd": cmd}), flush=True)
+                break
+            wait_for_model()
+            wait_for_quota()
             print(f"{stamp()} start {name}", flush=True)
             subprocess.run(cmd, env=env)
             reason = void_reason(run_dir)

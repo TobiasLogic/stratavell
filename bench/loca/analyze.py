@@ -23,7 +23,7 @@ PROXY_LOG = os.environ.get("FREEPROXY_LOG", os.path.join(ROOT, "logs", "nvproxy.
 STRATS = tuple(os.environ.get("ANALYZE_STRATS", "trim,compact,compact_archive,stratavell").split(","))
 REF = os.environ.get("ANALYZE_REF", "stratavell")
 OTHERS = tuple(s for s in STRATS if s != REF)
-USES_STRATAVELL = ("compact_archive", "stratavell", "stratavell_export")
+USES_STRATAVELL = ("compact_archive", "stratavell", "stratavell_export", "stratavell_reasoning")
 TARGET = 57000
 OVER = 1.05
 OUTPUT_CAP = 16384
@@ -59,11 +59,11 @@ def state_dir(run_dir):
     return s[0] if s else None
 
 
-def attempts(state, strat):
+def attempts(state, strat, rep=None):
     runs = os.path.join(ROOT, "work", "runs")
     seen = []
     for p in dict.fromkeys(schedule.PRIOR + [schedule.PREFIX]):
-        base = f"{p}-{state}-{strat}"
+        base = schedule.base_name(p, state, strat, rep)
         for d in [os.path.join(runs, base)] + glob.glob(os.path.join(runs, base + "-*")):
             m = schedule.manifest(os.path.join(d, "RUN"))
             if "exit" in m:

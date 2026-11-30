@@ -1,0 +1,212 @@
+[
+ {
+  "state": "CanvasListTestS2LEnv",
+  "strategy": "trim_files",
+  "rep": 1
+ },
+ {
+  "state": "CanvasListTestS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 1
+ },
+ {
+  "state": "ABTestingS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 1
+ },
+ {
+  "state": "ABTestingS2LEnv",
+  "strategy": "trim_files",
+  "rep": 1
+ },
+ {
+  "state": "ApplyPhDEmailS2LEnv",
+  "strategy": "trim_files",
+  "rep": 1
+ },
+ {
+  "state": "ApplyPhDEmailS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 1
+ },
+ {
+  "state": "SetConfCrDdlS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 1
+ },
+ {
+  "state": "SetConfCrDdlS2LEnv",
+  "strategy": "trim_files",
+  "rep": 1
+ },
+ {
+  "state": "FilterLowSellingProductsS2LEnv",
+  "strategy": "trim_files",
+  "rep": 1
+ },
+ {
+  "state": "FilterLowSellingProductsS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 1
+ },
+ {
+  "state": "WoocommerceNewWelcomeS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 1
+ },
+ {
+  "state": "WoocommerceNewWelcomeS2LEnv",
+  "strategy": "trim_files",
+  "rep": 1
+ },
+ {
+  "state": "NhlB2bAnalysisS2LEnv",
+  "strategy": "trim_files",
+  "rep": 1
+ },
+ {
+  "state": "NhlB2bAnalysisS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 1
+ },
+ {
+  "state": "CanvasListTestS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 2
+ },
+ {
+  "state": "CanvasListTestS2LEnv",
+  "strategy": "trim_files",
+  "rep": 2
+ },
+ {
+  "state": "ABTestingS2LEnv",
+  "strategy": "trim_files",
+  "rep": 2
+ },
+ {
+  "state": "ABTestingS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 2
+ },
+ {
+  "state": "ApplyPhDEmailS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 2
+ },
+ {
+  "state": "ApplyPhDEmailS2LEnv",
+  "strategy": "trim_files",
+  "rep": 2
+ },
+ {
+  "state": "SetConfCrDdlS2LEnv",
+  "strategy": "trim_files",
+  "rep": 2
+ },
+ {
+  "state": "SetConfCrDdlS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 2
+ },
+ {
+  "state": "FilterLowSellingProductsS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 2
+ },
+ {
+  "state": "FilterLowSellingProductsS2LEnv",
+  "strategy": "trim_files",
+  "rep": 2
+ },
+ {
+  "state": "WoocommerceNewWelcomeS2LEnv",
+  "strategy": "trim_files",
+  "rep": 2
+ },
+ {
+  "state": "WoocommerceNewWelcomeS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 2
+ },
+ {
+  "state": "NhlB2bAnalysisS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 2
+ },
+ {
+  "state": "NhlB2bAnalysisS2LEnv",
+  "strategy": "trim_files",
+  "rep": 2
+ },
+ {
+  "state": "CanvasListTestS2LEnv",
+  "strategy": "trim_files",
+  "rep": 3
+ },
+ {
+  "state": "CanvasListTestS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 3
+ },
+ {
+  "state": "ABTestingS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 3
+ },
+ {
+  "state": "ABTestingS2LEnv",
+  "strategy": "trim_files",
+  "rep": 3
+ },
+ {
+  "state": "ApplyPhDEmailS2LEnv",
+  "strategy": "trim_files",
+  "rep": 3
+ },
+ {
+  "state": "ApplyPhDEmailS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 3
+ },
+ {
+  "state": "SetConfCrDdlS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 3
+ },
+ {
+  "state": "SetConfCrDdlS2LEnv",
+  "strategy": "trim_files",
+  "rep": 3
+ },
+ {
+  "state": "FilterLowSellingProductsS2LEnv",
+  "strategy": "trim_files",
+  "rep": 3
+ },
+ {
+  "state": "FilterLowSellingProductsS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 3
+ },
+ {
+  "state": "WoocommerceNewWelcomeS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 3
+ },
+ {
+  "state": "WoocommerceNewWelcomeS2LEnv",
+  "strategy": "trim_files",
+  "rep": 3
+ },
+ {
+  "state": "NhlB2bAnalysisS2LEnv",
+  "strategy": "trim_files",
+  "rep": 3
+ },
+ {
+  "state": "NhlB2bAnalysisS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 3
+ }
+]

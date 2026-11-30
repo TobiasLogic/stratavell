@@ -1,0 +1,242 @@
+[
+ {
+  "state": "CanvasArrangeExamS2LEnv",
+  "strategy": "trim_files",
+  "rep": 1
+ },
+ {
+  "state": "CanvasArrangeExamS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 1
+ },
+ {
+  "state": "CourseAssistantS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 1
+ },
+ {
+  "state": "CourseAssistantS2LEnv",
+  "strategy": "trim_files",
+  "rep": 1
+ },
+ {
+  "state": "AcademicWarningS2LEnv",
+  "strategy": "trim_files",
+  "rep": 1
+ },
+ {
+  "state": "AcademicWarningS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 1
+ },
+ {
+  "state": "MachineOperatingS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 1
+ },
+ {
+  "state": "MachineOperatingS2LEnv",
+  "strategy": "trim_files",
+  "rep": 1
+ },
+ {
+  "state": "ExcelMarketResearchS2LEnv",
+  "strategy": "trim_files",
+  "rep": 1
+ },
+ {
+  "state": "ExcelMarketResearchS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 1
+ },
+ {
+  "state": "UpdateMaterialInventoryS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 1
+ },
+ {
+  "state": "UpdateMaterialInventoryS2LEnv",
+  "strategy": "trim_files",
+  "rep": 1
+ },
+ {
+  "state": "WoocommerceStockAlertS2LEnv",
+  "strategy": "trim_files",
+  "rep": 1
+ },
+ {
+  "state": "WoocommerceStockAlertS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 1
+ },
+ {
+  "state": "PayableInvoiceCheckerS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 1
+ },
+ {
+  "state": "PayableInvoiceCheckerS2LEnv",
+  "strategy": "trim_files",
+  "rep": 1
+ },
+ {
+  "state": "CanvasArrangeExamS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 2
+ },
+ {
+  "state": "CanvasArrangeExamS2LEnv",
+  "strategy": "trim_files",
+  "rep": 2
+ },
+ {
+  "state": "CourseAssistantS2LEnv",
+  "strategy": "trim_files",
+  "rep": 2
+ },
+ {
+  "state": "CourseAssistantS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 2
+ },
+ {
+  "state": "AcademicWarningS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 2
+ },
+ {
+  "state": "AcademicWarningS2LEnv",
+  "strategy": "trim_files",
+  "rep": 2
+ },
+ {
+  "state": "MachineOperatingS2LEnv",
+  "strategy": "trim_files",
+  "rep": 2
+ },
+ {
+  "state": "MachineOperatingS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 2
+ },
+ {
+  "state": "ExcelMarketResearchS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 2
+ },
+ {
+  "state": "ExcelMarketResearchS2LEnv",
+  "strategy": "trim_files",
+  "rep": 2
+ },
+ {
+  "state": "UpdateMaterialInventoryS2LEnv",
+  "strategy": "trim_files",
+  "rep": 2
+ },
+ {
+  "state": "UpdateMaterialInventoryS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 2
+ },
+ {
+  "state": "WoocommerceStockAlertS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 2
+ },
+ {
+  "state": "WoocommerceStockAlertS2LEnv",
+  "strategy": "trim_files",
+  "rep": 2
+ },
+ {
+  "state": "PayableInvoiceCheckerS2LEnv",
+  "strategy": "trim_files",
+  "rep": 2
+ },
+ {
+  "state": "PayableInvoiceCheckerS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 2
+ },
+ {
+  "state": "CanvasArrangeExamS2LEnv",
+  "strategy": "trim_files",
+  "rep": 3
+ },
+ {
+  "state": "CanvasArrangeExamS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 3
+ },
+ {
+  "state": "CourseAssistantS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 3
+ },
+ {
+  "state": "CourseAssistantS2LEnv",
+  "strategy": "trim_files",
+  "rep": 3
+ },
+ {
+  "state": "AcademicWarningS2LEnv",
+  "strategy": "trim_files",
+  "rep": 3
+ },
+ {
+  "state": "AcademicWarningS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 3
+ },
+ {
+  "state": "MachineOperatingS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 3
+ },
+ {
+  "state": "MachineOperatingS2LEnv",
+  "strategy": "trim_files",
+  "rep": 3
+ },
+ {
+  "state": "ExcelMarketResearchS2LEnv",
+  "strategy": "trim_files",
+  "rep": 3
+ },
+ {
+  "state": "ExcelMarketResearchS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 3
+ },
+ {
+  "state": "UpdateMaterialInventoryS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 3
+ },
+ {
+  "state": "UpdateMaterialInventoryS2LEnv",
+  "strategy": "trim_files",
+  "rep": 3
+ },
+ {
+  "state": "WoocommerceStockAlertS2LEnv",
+  "strategy": "trim_files",
+  "rep": 3
+ },
+ {
+  "state": "WoocommerceStockAlertS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 3
+ },
+ {
+  "state": "PayableInvoiceCheckerS2LEnv",
+  "strategy": "stratavell_reasoning",
+  "rep": 3
+ },
+ {
+  "state": "PayableInvoiceCheckerS2LEnv",
+  "strategy": "trim_files",
+  "rep": 3
+ }
+]
