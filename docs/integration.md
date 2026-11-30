@@ -94,7 +94,13 @@ Message JSON is provider-neutral:
 `format: "openai"` returns a Chat Completions body:
 - system blocks become one system message
 - tool calls go in `tool_calls`, results in `tool` messages
-- thinking is never sent
+- thinking is not sent unless you set `reasoning_field`
+
+Reasoning models behind OpenAI-compatible APIs (DeepSeek, vLLM, NVIDIA, OpenRouter and others) return their reasoning in `reasoning_content` or `reasoning`, and many expect it back on later assistant messages. To keep it:
+- append it as a part `{"type": "thinking", "text": "...", "provider": "openai"}` before the assistant's text and tool calls. `openai.Parse` does this for you.
+- assemble with `reasoning_field` set to the field your provider reads, `reasoning_content` or `reasoning` (`openai.Options.Reasoning` in Go, `reasoning_field=` in Python and TypeScript).
+
+The engine sends reasoning back under the same rule as Anthropic thinking: only on assistant messages that are unchanged and newer than the last compaction. Older reasoning is dropped, never edited or summarized. Reasoning counts toward the budget while it is kept.
 
 ### Subagents
 

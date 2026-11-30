@@ -334,11 +334,18 @@ type assembleReq struct {
 	MaxTokens          int             `json:"max_tokens"`
 	CacheTTL           string          `json:"cache_ttl"`
 	Thinking           json.RawMessage `json:"thinking,omitempty"`
+	ReasoningField     string          `json:"reasoning_field,omitempty"`
 }
 
 func (s *Server) assemble(w http.ResponseWriter, r *http.Request) {
 	var req assembleReq
 	if !decode(w, r, &req) {
+		return
+	}
+	switch req.ReasoningField {
+	case "", openai.ReasoningContentField, openai.ReasoningField:
+	default:
+		writeErr(w, 400, "bad_request", fmt.Errorf("unknown reasoning_field %q (%s, %s)", req.ReasoningField, openai.ReasoningContentField, openai.ReasoningField))
 		return
 	}
 	a, err := s.agent(r)
@@ -363,7 +370,7 @@ func (s *Server) assemble(w http.ResponseWriter, r *http.Request) {
 		out["request"] = pr
 		delete(out, "context")
 	case "openai":
-		pr, err := openai.Render(cx, openai.Options{Model: req.Model, MaxTokens: req.MaxTokens})
+		pr, err := openai.Render(cx, openai.Options{Model: req.Model, MaxTokens: req.MaxTokens, Reasoning: req.ReasoningField})
 		if err != nil {
 			writeErr(w, 500, "render_failed", err)
 			return

@@ -35,6 +35,13 @@ Retrieval and background-summary changes from the LOCA-bench agent test (`docs/a
   - Asking `memory_get_event` for an output that the last context included in full returns a short notice instead of a second copy.
 - **Numbers sent as strings are accepted.** `"limit": "1200"` failed with a JSON type error, as did `offset`, `length` and `max_tokens`. `fields` may also be a comma-separated string.
 
+### Reasoning models over OpenAI-compatible APIs
+
+- **Reasoning can be sent back.** The OpenAI adapter dropped the reasoning of OpenAI-compatible reasoning models, so after every turn the model saw its earlier tool calls without the reasoning behind them. LOCA-bench's own strategies send it back, so in both LOCA-bench studies Stratavell's runs also differed from the others in this.
+  - `openai.Parse` keeps `reasoning_content` or `reasoning` as a thinking part with provider `openai`.
+  - `assemble` takes `reasoning_field` (`reasoning_content` or `reasoning`) with `format: "openai"`; `openai.Options.Reasoning` in Go. Without it, nothing changes.
+  - Kept reasoning follows the rule for Anthropic thinking: unchanged assistant messages since the last compaction.
+
 ### Background summaries
 
 - **Agents that never assemble are not summarized.** A host that keeps its own context and only archives into Stratavell never shows a summary to its model, yet in the test such runs made 136 summary requests. They are now skipped. `compaction.passive_summaries: true` restores them.

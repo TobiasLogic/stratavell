@@ -89,12 +89,15 @@ class Agent:
     def append(self, *messages):
         return self.c.request("POST", self.base + "/events", {"messages": list(messages)})["events"]
 
-    def assemble(self, system="", tools=None, fmt="neutral", model="", max_tokens=0, include_memory_tools=True, all_memory_tools=False):
-        return self.c.request("POST", self.base + "/assemble", {
+    def assemble(self, system="", tools=None, fmt="neutral", model="", max_tokens=0, include_memory_tools=True, all_memory_tools=False, reasoning_field=""):
+        body = {
             "system": system, "tools": tools or [], "format": fmt, "model": model,
             "max_tokens": max_tokens, "include_memory_tools": include_memory_tools,
             "all_memory_tools": all_memory_tools,
-        })
+        }
+        if reasoning_field:
+            body["reasoning_field"] = reasoning_field
+        return self.c.request("POST", self.base + "/assemble", body)
 
     def usage(self, usage):
         return self.c.request("POST", self.base + "/usage", usage)

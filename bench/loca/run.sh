@@ -18,6 +18,10 @@ start_line=$(wc -l < "$LOG")
   echo "stratavell_mode=${STRATAVELL_MODE:-}"
   echo "stratavell_export_dir=${STRATAVELL_EXPORT_DIR:-}"
   echo "loca_offload_dir=${LOCA_OFFLOAD_DIR:-}"
+  echo "stratavell_reasoning=${STRATAVELL_REASONING:-}"
+  echo "stratavell_policy=${STRATAVELL_POLICY:-}"
+  echo "loca_upstream=${LOCA_UPSTREAM:-}"
+  echo "stratavell_py_client=${STRATAVELL_PY_CLIENT:-}"
   printf 'args='; printf '%q ' "$@"; echo
 } > "$out/RUN"
 "$HERE/sandbox.sh" "$L/venv/bin/python" -W ignore "$HERE/preflight.py" --run-config "$@" > "$out/preflight.txt" 2>&1
