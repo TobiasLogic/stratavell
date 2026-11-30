@@ -2,6 +2,17 @@
 
 All notable changes are listed here. The project follows [Semantic Versioning](https://semver.org/). Until 1.0, minor releases may change the Go API, the HTTP API, the MCP tool set or the database schema; every such change is listed here with migration steps.
 
+## Unreleased
+
+### Fixed
+
+- **Search finds words outside ASCII.** Query terms were cut out with an ASCII-only pattern, while the index stores words in any script.
+  - A search in Arabic, Cyrillic, Greek, Han, Devanagari, Hangul or kana found nothing.
+  - An accented Latin word was split at the accent, so "château" became "ch" and "teau".
+  - Query terms now keep Unicode letters, numbers and combining marks, the characters the index already treats as parts of words. The table of common words used to prune queries counts these words too.
+  - The index and the database schema are unchanged, so existing databases need no migration.
+  - Reported, with a reproduction and the same fix, by Massimiliano Brighindi.
+
 ## v0.2.0, 2026-11-30
 
 Changes from the two LOCA-bench agent tests (`docs/agent-test.md`, `docs/agent-test-v2.md`). In the first, Stratavell's agent spent 291 of its 325 memory calls reading archived outputs page by page, and 17 of its artifact lookups failed. In the second, early compaction removed the list an agent was working through. The MCP tool set and several defaults change, so this is a minor release. Behavior changes are listed with the setting that restores the old behavior where there is one. The database schema is unchanged.
