@@ -1,0 +1,13 @@
+name=v2-ApplyPhDEmailS2LEnv-stratavell_export
+start=2026-11-29T01:12:02Z
+load_start=0.16 0.35 0.53
+stratavell_url=http://127.0.0.1:7077
+stratavell_window=80343
+stratavell_mode=
+stratavell_export_dir=/mnt/storage/code2/loca/work/exports
+loca_offload_dir=
+args=-c /mnt/storage/code2/loca/work/configs/ApplyPhDEmailS2LEnv.json -s react -m nvidia/nemotron-3-ultra-550b-a55b:free --max-tool-uses 100 --max-tokens 16384 
+end=2026-11-29T01:34:19Z
+load_end=0.41 0.56 0.71
+preflight=0
+exit=0

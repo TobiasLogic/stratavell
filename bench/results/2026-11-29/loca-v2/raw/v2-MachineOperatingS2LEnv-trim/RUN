@@ -1,0 +1,13 @@
+name=v2-MachineOperatingS2LEnv-trim
+start=2026-11-29T01:57:47Z
+load_start=0.52 0.61 0.70
+stratavell_url=
+stratavell_window=
+stratavell_mode=
+stratavell_export_dir=
+loca_offload_dir=
+args=-c /mnt/storage/code2/loca/work/configs/MachineOperatingS2LEnv.json -s react -m nvidia/nemotron-3-ultra-550b-a55b:free --max-tool-uses 100 --max-tokens 16384 --max-context-size 72331 
+end=2026-11-29T02:01:58Z
+load_end=1.71 0.79 0.73
+preflight=0
+exit=0

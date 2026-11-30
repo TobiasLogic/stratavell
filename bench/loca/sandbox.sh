@@ -6,7 +6,7 @@ PY="${UV_PYTHON_DIR:-$HOME/.local/share/uv/python}"
 mkdir -p "$L/home" "$L/work"
 touch "$L/home/excel-mcp.log" "$L/venv/lib/python3.11/excel-mcp.log"
 EXTRA=()
-for v in STRATAVELL_URL STRATAVELL_WINDOW STRATAVELL_MODE STRATAVELL_EXPORT_DIR STRATAVELL_REASONING STRATAVELL_POLICY; do
+for v in STRATAVELL_URL STRATAVELL_WINDOW STRATAVELL_MODE STRATAVELL_EXPORT_DIR STRATAVELL_REASONING STRATAVELL_POLICY LOCA_OFFLOAD_DIR LOCA_OFFLOAD_TOKENS; do
   if [ -n "${!v:-}" ]; then EXTRA+=(--setenv "$v" "${!v}"); fi
 done
 OVERLAY=()

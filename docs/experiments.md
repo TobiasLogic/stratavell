@@ -181,6 +181,30 @@ Single runs on the four states where the study's Stratavell agent paged the most
 - These are single, unscored runs at temperature 1. The NHL result is three for three; the others are one run each.
 - The export lane and pilot 2 ran at the same time on one API key, so the export lane's requests were often refused with HTTP 429 and retried by the proxy (91 of them in the WoocommerceStockAlert run).
 
+### Other models on the free tier, 2026-11-29 (UTC+7), unscored
+
+Side runs in the first hours of the v2 study, on the same NVIDIA key, to see whether the export pilot's picture holds on another model. One run per state, LOCA trim against stratavell + export (Stratavell 0.1.3, default policy), the v2 harness and budgets, records in `bench/results/2026-11-29/other-models-pilot/runs.jsonl`. Not part of v2 and not pooled with it.
+
+- **MiniMax M3.1 Flash** (`minimaxai/minimax-m3.1-flash`): on NhlB2bAnalysis, NVIDIA refused 50 of 79 requests with HTTP 422, "input rejected by content safety screening", and 28 with 429. The lane was stopped after that run.
+- **Mistral Large 4** (`mistralai/mistral-large-4-1t-a52b`), on the four states of the first export pilot:
+
+| state | strategy | success | ended | tool calls | agent requests | agent prompt tokens | largest request |
+|---|---|---|---|---|---|---|---|
+| NhlB2bAnalysis | trim | 0 | context lost | 5 | 3 | 0.02M | 7,759 |
+| NhlB2bAnalysis | stratavell + export | 1 | done | 76 | 57 | 1.16M | 31,121 |
+| ExcelMarketResearch | trim | 0 | context lost | 9 | 3 | 0.03M | 9,409 |
+| ExcelMarketResearch | stratavell + export | 1 | done | 21 | 16 | 0.23M | 24,459 |
+| WoocommerceStockAlert | trim | 0 | context lost | 47 | 17 | 0.61M | 48,317 |
+| WoocommerceStockAlert | stratavell + export | 0 | tool cap | 107 | 50 | 1.59M | 38,183 |
+| CourseAssistant | trim | 1 | done | 70 | 24 | 0.79M | 49,387 |
+| CourseAssistant | stratavell + export | 0 | done | 56 | 15 | 0.30M | 29,600 |
+
+- **Trim lost its context on three states.** Each time one tool output was too large to fit in the budget on its own, trim removed every assistant and tool message, and LOCA ended the run with its own error that only the user message remained. Stratavell externalized the same outputs and the agent went on.
+- **Stratavell + export passed 2 of 4, trim 1.** It passed NhlB2bAnalysis and ExcelMarketResearch. Neither strategy passed WoocommerceStockAlert.
+- **CourseAssistant was lost again**, the state Stratavell also lost to trim in v2. Its largest request was 29,600 tokens against trim's 49,387, the same early-compaction pattern as v2.
+- Tool calls include memory calls. Mistral made several calls per reply far more often than Nemotron (70 calls in 24 replies for trim on CourseAssistant).
+- These are single runs at temperature 1 on four states, so they show that the export result is not specific to Nemotron, not that Stratavell is better on Mistral.
+
 ### Reasoning carryover pilot, 2026-11-29 (UTC+7), unscored
 
 While the v2 study ran, its Stratavell agent made fewer tool calls per reply than the other strategies: over the first 8 or 9 runs of each, all calls over all agent requests, 1.09 against 1.15 for compact, 1.28 for trim and 1.45 for trim + files. One difference between the arms: LOCA's strategies send each reply's reasoning back to the model, and Stratavell's bridge and OpenAI adapter dropped it. This pilot reran four of the study's Stratavell states with the reasoning sent back (`reasoning_field: "reasoning"`, `bench/loca/pilot-reasoning.patch`), on its own copy of the harness, server, database, proxy and log, beside the study and on the same API key. The comparison is each state's v2 Stratavell run. `bench/results/2026-11-29/loca-reasoning-pilot/runs.jsonl` holds both, written by `bench/loca/pilots.py`.
@@ -202,6 +226,18 @@ While the v2 study ran, its Stratavell agent made fewer tool calls per reply tha
 - **Reasoning reached the model.** The kept reasoning is in every assembled context since the last compaction. As an indirect check, the share of steps where the prompt grew by less than the previous reply fell from 66% to 30% on AcademicWarning and from 24% to 4% on CanvasListTest.
 - **AcademicWarning, v2:** the agent retried failing table-listing queries until the tool cap. With reasoning it found the tables in 5 calls, then failed on something else: it pulled all 2,400 historical rows to average them in Python, but the BigQuery tool returns at most 1,000 (`Total rows: 2400`, `showing 1000 rows`). The export held those 1,000, and the averages missed 3 students. Compact asked SQL for the averages and passed. This is the "stopped after the first page" failure LOCA-bench describes, and in 37 runs checked it appeared only here.
 - These are single runs at temperature 1. The change is kept because it fixes a real gap for any OpenAI-compatible reasoning model; it is not shown to raise success.
+
+### Agent test v2 on LOCA-bench, 2026-11-29 (UTC+7)
+
+Protocol `bench/review/protocol-agent-loca-v2.md`, frozen before the first run (08fa66a): trim, trim + files, compact and stratavell + export on the same 15 states, one run each, the same model, provider and budget as v1.2. Results in `docs/agent-test-v2.md`, from `bench/results/2026-11-29/loca-v2/`. All runs used the free tier, $0.
+
+- 60 valid runs and 1 counted void, a stratavell + export run that a Wi-Fi outage of about 5 hours 50 minutes pushed past `run.sh`'s 6-hour limit. Its rerun is valid.
+- Success, registered flag: trim 3, trim + files 3, compact 2, stratavell + export 2 of 15. No difference is significant.
+- E1 not met as registered (met under the narrow flag reading), E2 met, E3 not met, E4 met, E5 met.
+- Stratavell + export's prompt per request was lower than trim's on 13 of 15 states (p 0.007). Per run, it was not lower than trim + files'.
+- Found during the study: Stratavell's bridge and OpenAI adapter dropped the model's reasoning, which LOCA's strategies send back. Disclosed, not changed. Fixed as an option in PR #7.
+- Found after the study: in two of its three losses to trim, Stratavell compacted the history at about 60% of the budget while the agent was working through a list it had computed, and the agent then acted on the wrong items.
+
 
 ## Grading changes, all applied to stored answers offline
 

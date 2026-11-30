@@ -1,0 +1,13 @@
+name=v2-NhlB2bAnalysisS2LEnv-trim
+start=2026-11-29T18:21:25Z
+load_start=0.34 0.45 0.74
+stratavell_url=
+stratavell_window=
+stratavell_mode=
+stratavell_export_dir=
+loca_offload_dir=
+args=-c /mnt/storage/code2/loca/work/configs/NhlB2bAnalysisS2LEnv.json -s react -m nvidia/nemotron-3-ultra-550b-a55b:free --max-tool-uses 100 --max-tokens 16384 --max-context-size 74284 
+end=2026-11-29T18:23:21Z
+load_end=1.74 1.13 0.97
+preflight=0
+exit=0
