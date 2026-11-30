@@ -133,6 +133,14 @@ func PolicyFor(name string, window, maxOut int) (engine.Policy, bool) {
 		b.Compaction.Async = false
 		return b, true
 	}
+	if spec, ok := strings.CutPrefix(name, "G-th:"); ok {
+		var t engine.Thresholds
+		if _, err := fmt.Sscanf(spec, "%g/%g/%g/%g", &t.Soft, &t.Aggressive, &t.Emergency, &t.Target); err != nil {
+			return b, false
+		}
+		b.Thresholds = t
+		return b, b.Validate() == nil
+	}
 	return b, false
 }
 

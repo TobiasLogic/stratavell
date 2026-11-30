@@ -19,6 +19,7 @@ import (
 func compactingEngine(t *testing.T) *engine.Engine {
 	t.Helper()
 	p := engine.DefaultPolicy()
+	p.Thresholds = engine.Thresholds{Soft: 0.55, Aggressive: 0.70, Emergency: 0.85, Target: 0.40}
 	p.Budget.ContextWindow = 16000
 	p.Budget.MaxOutputTokens = 1600
 	p.Budget.SafetyTokens = 200

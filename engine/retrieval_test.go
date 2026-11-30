@@ -300,6 +300,7 @@ func TestQueryArgumentsAsStrings(t *testing.T) {
 
 func TestRepeatAnsweredAfterMasking(t *testing.T) {
 	p := smallPolicy(16000)
+	p.Thresholds = engine.Thresholds{Soft: 0.55, Aggressive: 0.70, Emergency: 0.85, Target: 0.40}
 	e := openEngine(t, p, manual())
 	a := mustAgent(t, e, "s", "main")
 	ctx := context.Background()

@@ -352,7 +352,6 @@ func (s *scheduler) run(parent context.Context, j *jobSpec) bool {
 		e.metrics.inc("rate_deferrals", 1)
 		return true
 	}
-	start := time.Now()
 	ctx, cancel := context.WithTimeout(parent, s.cfg.JobTimeout.D())
 	defer cancel()
 	s.mu.Lock()
@@ -372,6 +371,7 @@ func (s *scheduler) run(parent context.Context, j *jobSpec) bool {
 	in := j.Input
 	in.JobID, in.Attempt = j.ID, j.Attempts+1
 	_ = e.markJob(ctx, j.ID, "running", "")
+	start := time.Now()
 	out, err := summ.Summarize(ctx, in)
 	if s.isCancelled(j.ID) {
 		_ = e.markJob(context.Background(), j.ID, "cancelled", "session closed")
@@ -513,12 +513,13 @@ func (s *scheduler) requeueRecovered(ctx context.Context, a *Agent) {
 			abandoned = append(abandoned, old.ID)
 			continue
 		}
+		spec := *j
 		if err := s.enqueue(j); err != nil {
 			abandoned = append(abandoned, old.ID)
 			continue
 		}
 		if j.Kind == jobLeaf {
-			a.leafJobs[j.ID] = *j
+			a.leafJobs[j.ID] = spec
 		} else {
 			a.condenseJob = j.ID
 		}

@@ -697,13 +697,42 @@ func TestDeleteSessionRemovesEverything(t *testing.T) {
 	}
 }
 
+func TestPartialThresholdsKeepOrder(t *testing.T) {
+	cases := []struct {
+		in   string
+		want engine.Thresholds
+	}{
+		{`{"config_version":2,"thresholds":{"soft":0.5}}`, engine.Thresholds{Soft: 0.5, Aggressive: 0.85, Emergency: 0.92, Target: 0.3}},
+		{`{"config_version":2,"thresholds":{"soft":0.95}}`, engine.Thresholds{Soft: 0.95, Aggressive: 0.95, Emergency: 0.95, Target: 0.75}},
+		{`{"config_version":2,"thresholds":{"emergency":0.8}}`, engine.Thresholds{Soft: 0.75, Aggressive: 0.8, Emergency: 0.8, Target: 0.55}},
+		{`{"config_version":2,"thresholds":{"aggressive":0.6}}`, engine.Thresholds{Soft: 0.6, Aggressive: 0.6, Emergency: 0.92, Target: 0.4}},
+		{`{"config_version":2,"thresholds":{"target":0.8}}`, engine.Thresholds{Soft: 0.85, Aggressive: 0.85, Emergency: 0.92, Target: 0.8}},
+		{`{"config_version":2,"thresholds":{"soft":0.55,"aggressive":0.7,"emergency":0.85,"target":0.4}}`, engine.Thresholds{Soft: 0.55, Aggressive: 0.7, Emergency: 0.85, Target: 0.4}},
+	}
+	for _, c := range cases {
+		p, err := engine.ParsePolicy([]byte(c.in))
+		if err != nil {
+			t.Fatalf("%s: %v", c.in, err)
+		}
+		if p.Thresholds != c.want {
+			t.Fatalf("%s: got %+v, want %+v", c.in, p.Thresholds, c.want)
+		}
+	}
+	if _, err := engine.ParsePolicy([]byte(`{"config_version":2,"thresholds":{"soft":0.8,"target":0.9}}`)); err == nil {
+		t.Fatal("conflicting explicit thresholds accepted")
+	}
+	if _, err := engine.ParsePolicy([]byte(`{"config_version":2}`)); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestConfigMigration(t *testing.T) {
 	legacy := []byte(`{"soft_threshold":0.5,"aggressive_threshold":0.75,"emergency_threshold":0.9,"context_window":100000,"workers":3}`)
 	p, err := engine.ParsePolicy(legacy)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if p.Version != engine.ConfigVersion || p.Thresholds.Soft != 0.5 || p.Budget.ContextWindow != 100000 || p.Compaction.Workers != 3 {
+	if p.Version != engine.ConfigVersion || p.Thresholds.Soft != 0.5 || p.Thresholds.Target != 0.3 || p.Budget.ContextWindow != 100000 || p.Compaction.Workers != 3 {
 		t.Fatalf("migration wrong: %+v", p)
 	}
 	b, _ := json.Marshal(p)

@@ -111,7 +111,7 @@ final user message: [task state changes] [retrieved evidence]
 
 Summaries are appended, so a publish keeps the cached prefix up to the previous last summary. The standing instructions and the task state snapshot change only when the frontier changes, which is also when everything after the summaries is rewritten anyway. Task state changes and retrieved evidence sit after the last breakpoint, so they never invalidate cached history.
 
-The `spec` layout from the original brief (task state and evidence before the raw history) is available for comparison. In the benchmarks it costs about 70% more input money for the same tokens, because the earliest cacheable region changes every turn.
+The `spec` layout from the original brief (task state and evidence before the raw history) is available for comparison. In the benchmarks it costs about twice the input money for the same tokens, because the earliest cacheable region changes every turn.
 
 ## Budget and thresholds
 
@@ -125,12 +125,12 @@ Usage is the assembled size divided by capacity, after the calibration ratio lea
 
 | threshold | default | action |
 |---|---|---|
-| target | 0.40 | how far background compaction tries to bring usage down |
-| soft | 0.55 | start background leaf summaries; also started early when predicted time to emergency is under 1.5 times the summarizer latency |
-| aggressive | 0.70 | masking epoch, zero inference |
-| emergency | 0.85 | deterministic emergency ladder, zero inference |
+| target | 0.55 | how far background compaction tries to bring usage down |
+| soft | 0.75 | start background leaf summaries; also started early when predicted time to emergency is under 1.5 times the summarizer latency |
+| aggressive | 0.85 | masking epoch, zero inference |
+| emergency | 0.92 | deterministic emergency ladder, zero inference |
 
-These are starting values, not tuned optima. Masking also advances at every summary publish, because the region after the summaries is rewritten then anyway.
+These come from a sweep on the generated sessions and a pilot with one real model (`docs/benchmarks.md`, `docs/experiments.md`), not from tuning per model. Masking also advances at every summary publish, because the region after the summaries is rewritten then anyway.
 
 ## Background compaction
 

@@ -96,14 +96,14 @@
   {
     "strategy": "F-async-progressive",
     "raw_session_tokens": 1300096,
-    "input_tokens": 1236064,
-    "cache_read_tokens": 505100,
-    "cache_write_tokens": 730964,
+    "input_tokens": 1372454,
+    "cache_read_tokens": 533776,
+    "cache_write_tokens": 838678,
     "uncached_tokens": 0,
     "extra_primary_calls": 0,
     "extra_primary_output_tokens": 0,
-    "tool_tokens_sent": 926659,
-    "max_context": 21795,
+    "tool_tokens_sent": 1061918,
+    "max_context": 23592,
     "overflow_turns": 0,
     "probes": 78,
     "probe_by_kind": {
@@ -116,7 +116,7 @@
         9
       ],
       "error": [
-        3,
+        2,
         5
       ],
       "rejected": [
@@ -128,29 +128,29 @@
         9
       ],
       "value": [
-        0,
+        2,
         18
       ]
     },
-    "input_cost_usd": "1.8779",
-    "total_cost_usd": "1.8855",
+    "input_cost_usd": "2.1501",
+    "total_cost_usd": "2.1582",
     "completion_rate": "1.0000",
-    "probe_grounded": "0.0385",
-    "probe_recoverable": "0.0385",
+    "probe_grounded": "0.0513",
+    "probe_recoverable": "0.0513",
     "standing_retention": "0.0469",
     "exact_recovery": "1.0000"
   },
   {
     "strategy": "F-async-progressive+retrieval",
     "raw_session_tokens": 1300096,
-    "input_tokens": 1293025,
-    "cache_read_tokens": 602075,
-    "cache_write_tokens": 688004,
-    "uncached_tokens": 2946,
+    "input_tokens": 1442410,
+    "cache_read_tokens": 680139,
+    "cache_write_tokens": 758928,
+    "uncached_tokens": 3343,
     "extra_primary_calls": 0,
     "extra_primary_output_tokens": 0,
-    "tool_tokens_sent": 857432,
-    "max_context": 21617,
+    "tool_tokens_sent": 1003220,
+    "max_context": 23559,
     "overflow_turns": 0,
     "probes": 78,
     "probe_by_kind": {
@@ -179,25 +179,25 @@
         18
       ]
     },
-    "input_cost_usd": "1.7861",
-    "total_cost_usd": "1.7936",
+    "input_cost_usd": "1.9720",
+    "total_cost_usd": "1.9801",
     "completion_rate": "1.0000",
-    "probe_grounded": "0.0256",
+    "probe_grounded": "0.0513",
     "probe_recoverable": "0.9872",
-    "standing_retention": "0.0781",
+    "standing_retention": "0.0906",
     "exact_recovery": "1.0000"
   },
   {
     "strategy": "G-hybrid",
     "raw_session_tokens": 1300096,
-    "input_tokens": 1704711,
-    "cache_read_tokens": 947818,
-    "cache_write_tokens": 746934,
-    "uncached_tokens": 9959,
+    "input_tokens": 1879490,
+    "cache_read_tokens": 1238036,
+    "cache_write_tokens": 628268,
+    "uncached_tokens": 13186,
     "extra_primary_calls": 0,
     "extra_primary_output_tokens": 0,
-    "tool_tokens_sent": 651422,
-    "max_context": 19241,
+    "tool_tokens_sent": 736057,
+    "max_context": 21516,
     "overflow_turns": 0,
     "probes": 78,
     "probe_by_kind": {
@@ -226,10 +226,10 @@
         18
       ]
     },
-    "input_cost_usd": "1.9820",
-    "total_cost_usd": "2.0001",
+    "input_cost_usd": "1.7208",
+    "total_cost_usd": "1.7374",
     "completion_rate": "1.0000",
-    "probe_grounded": "0.4487",
+    "probe_grounded": "0.5513",
     "probe_recoverable": "1.0000",
     "standing_retention": "1.0000",
     "exact_recovery": "1.0000"

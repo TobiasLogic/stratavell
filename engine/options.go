@@ -3,6 +3,7 @@ package engine
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"path/filepath"
 	"time"
 )
@@ -126,7 +127,7 @@ type Policy struct {
 func DefaultPolicy() Policy {
 	return Policy{
 		Version:    ConfigVersion,
-		Thresholds: Thresholds{Soft: 0.55, Aggressive: 0.70, Emergency: 0.85, Target: 0.40},
+		Thresholds: Thresholds{Soft: 0.75, Aggressive: 0.85, Emergency: 0.92, Target: 0.55},
 		Budget: Budget{
 			ContextWindow:       200000,
 			MaxOutputTokens:     16000,
@@ -249,6 +250,7 @@ func ParsePolicy(data []byte) (Policy, error) {
 		return Policy{}, err
 	}
 	p := DefaultPolicy()
+	var set thresholdsSet
 	switch {
 	case probe.Version == 0 || probe.Version == 1:
 		var l legacyPolicyV1
@@ -257,12 +259,15 @@ func ParsePolicy(data []byte) (Policy, error) {
 		}
 		if l.SoftThreshold > 0 {
 			p.Thresholds.Soft = l.SoftThreshold
+			set.soft = true
 		}
 		if l.AggressiveThreshold > 0 {
 			p.Thresholds.Aggressive = l.AggressiveThreshold
+			set.aggressive = true
 		}
 		if l.EmergencyThreshold > 0 {
 			p.Thresholds.Emergency = l.EmergencyThreshold
+			set.emergency = true
 		}
 		if l.ContextWindow > 0 {
 			p.Budget.ContextWindow = l.ContextWindow
@@ -280,11 +285,55 @@ func ParsePolicy(data []byte) (Policy, error) {
 		if err := json.Unmarshal(data, &p); err != nil {
 			return Policy{}, err
 		}
+		var keys struct {
+			Thresholds map[string]json.RawMessage `json:"thresholds"`
+		}
+		if err := json.Unmarshal(data, &keys); err != nil {
+			return Policy{}, err
+		}
+		_, set.soft = keys.Thresholds["soft"]
+		_, set.aggressive = keys.Thresholds["aggressive"]
+		_, set.emergency = keys.Thresholds["emergency"]
+		_, set.target = keys.Thresholds["target"]
 	default:
 		return Policy{}, fmt.Errorf("engine: config_version %d is newer than supported %d", probe.Version, ConfigVersion)
 	}
 	p.Version = ConfigVersion
+	p.Thresholds.settle(set)
 	return p, p.Validate()
+}
+
+type thresholdsSet struct {
+	soft, aggressive, emergency, target bool
+}
+
+func (t *Thresholds) settle(set thresholdsSet) {
+	if !set.soft {
+		if set.aggressive {
+			t.Soft = min(t.Soft, t.Aggressive)
+		}
+		if set.emergency {
+			t.Soft = min(t.Soft, t.Emergency)
+		}
+		if set.target && t.Soft <= t.Target {
+			t.Soft = min(t.Target+0.10, t.Aggressive)
+		}
+	}
+	if !set.emergency {
+		t.Emergency = max(t.Emergency, t.Soft)
+	}
+	if !set.aggressive {
+		t.Aggressive = min(max(t.Aggressive, t.Soft), t.Emergency)
+	}
+	if !set.emergency {
+		t.Emergency = max(t.Emergency, t.Aggressive)
+	}
+	if !set.target && (t.Target >= t.Soft || t.Soft != DefaultPolicy().Thresholds.Soft) {
+		t.Target = math.Round((t.Soft-0.20)*100) / 100
+		if t.Target <= 0 {
+			t.Target = t.Soft / 2
+		}
+	}
 }
 
 type Duration time.Duration

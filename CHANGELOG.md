@@ -42,6 +42,19 @@ Retrieval and background-summary changes from the LOCA-bench agent test (`docs/a
   - `assemble` takes `reasoning_field` (`reasoning_content` or `reasoning`) with `format: "openai"`; `openai.Options.Reasoning` in Go. Without it, nothing changes.
   - Kept reasoning follows the rule for Anthropic thinking: unchanged assistant messages since the last compaction.
 
+### Compaction thresholds and summaries
+
+- **Background summaries start later.** The default thresholds are now soft 0.75, aggressive 0.85, emergency 0.92 and target 0.55, up from 0.55, 0.70, 0.85 and 0.40. In the LOCA-bench agent test v2 (`docs/agent-test-v2.md`), Stratavell summarized at about 60% of the budget the list an agent was working through, and the agent then acted on the wrong items, on two of the states trim passed.
+  - In the deterministic suites, Stratavell's simulated cost fell by 14.2% at 64k and 9.1% at 200k, with the same recall. More input tokens are sent, and more of them are cache hits (`docs/benchmarks.md`).
+  - Strategies that summarize without masking (E and F in the benchmarks) cost up to 5.6% more at 64k.
+  - In an unscored LOCA-bench pilot of 9 runs, requests stayed under the budget and there were far fewer summaries, but success was not clearly different from the old thresholds (`docs/experiments.md`).
+  - To restore the old behavior, set all four in `thresholds`: `{"soft": 0.55, "aggressive": 0.70, "emergency": 0.85, "target": 0.40}`. Sessions created before the upgrade keep the policy stored with them.
+- **Partial threshold settings stay valid.** A config that sets some thresholds but not others could break the required order under the new defaults, for example `soft: 0.5` with the default `target: 0.55`. Unset thresholds are now moved only as far as needed to keep the order, and an unset `target` follows a changed `soft` at the default gap of 0.20. A config that sets all four is used as written.
+- **Summaries keep work lists.** The summary prompt (`stratavell-summary-v2`) keeps every entry of a list the agent built or is working through, and marks which entries are done. In v2, a summary replaced 32 conference names and deadlines with "32 unique conferences".
+- **Summarizer latency is timed around the call only.** Background jobs also counted the database write that marks a job as running. On a slow disk that inflated `summarize_ms` and the latency the early-start prediction uses, so summaries could start earlier than needed. Found when that write took over a second on a Windows CI runner.
+- **Data race fixed.** After queueing a leaf summary job, the agent copied the job while a worker could already be updating its retry time. The copy is now taken before the job is queued. Found by the race detector in CI.
+- **The benchmark tool takes threshold sweeps:** `-strategies G-th:0.75/0.85/0.92/0.55` runs G with those thresholds.
+
 ### Background summaries
 
 - **Agents that never assemble are not summarized.** A host that keeps its own context and only archives into Stratavell never shows a summary to its model, yet in the test such runs made 136 summary requests. They are now skipped. `compaction.passive_summaries: true` restores them.
