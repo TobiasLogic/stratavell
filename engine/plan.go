@@ -334,11 +334,12 @@ func (a *Agent) scheduleLeaves(ctx context.Context, u int) []*jobSpec {
 			a.e.metrics.inc("schedule_errors", 1)
 			break
 		}
+		spec := *j
 		if err := a.e.sched.enqueue(j); err != nil {
 			_ = a.e.markJob(ctx, j.ID, "rejected", err.Error())
 			break
 		}
-		a.leafJobs[j.ID] = *j
+		a.leafJobs[j.ID] = spec
 		out = append(out, j)
 		free--
 		freed += int(float64(ch.tok) * (1 - a.pol.Compaction.SummaryRatio))

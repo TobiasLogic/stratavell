@@ -52,6 +52,7 @@ Retrieval and background-summary changes from the LOCA-bench agent test (`docs/a
 - **Partial threshold settings stay valid.** A config that sets some thresholds but not others could break the required order under the new defaults, for example `soft: 0.5` with the default `target: 0.55`. Unset thresholds are now moved only as far as needed to keep the order, and an unset `target` follows a changed `soft` at the default gap of 0.20. A config that sets all four is used as written.
 - **Summaries keep work lists.** The summary prompt (`stratavell-summary-v2`) keeps every entry of a list the agent built or is working through, and marks which entries are done. In v2, a summary replaced 32 conference names and deadlines with "32 unique conferences".
 - **Summarizer latency is timed around the call only.** Background jobs also counted the database write that marks a job as running. On a slow disk that inflated `summarize_ms` and the latency the early-start prediction uses, so summaries could start earlier than needed. Found when that write took over a second on a Windows CI runner.
+- **Data race fixed.** After queueing a leaf summary job, the agent copied the job while a worker could already be updating its retry time. The copy is now taken before the job is queued. Found by the race detector in CI.
 - **The benchmark tool takes threshold sweeps:** `-strategies G-th:0.75/0.85/0.92/0.55` runs G with those thresholds.
 
 ### Background summaries

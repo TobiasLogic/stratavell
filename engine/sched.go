@@ -513,12 +513,13 @@ func (s *scheduler) requeueRecovered(ctx context.Context, a *Agent) {
 			abandoned = append(abandoned, old.ID)
 			continue
 		}
+		spec := *j
 		if err := s.enqueue(j); err != nil {
 			abandoned = append(abandoned, old.ID)
 			continue
 		}
 		if j.Kind == jobLeaf {
-			a.leafJobs[j.ID] = *j
+			a.leafJobs[j.ID] = spec
 		} else {
 			a.condenseJob = j.ID
 		}
