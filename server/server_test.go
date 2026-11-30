@@ -84,6 +84,10 @@ func TestHTTPFlow(t *testing.T) {
 	if code != 200 || len(out["hits"].([]any)) == 0 {
 		t.Fatalf("search %d %v", code, out)
 	}
+	code, out = call(t, ts, "GET", "/v1/sessions/s/agents/main/search?q=zzqxv+wplkj", tok, nil)
+	if hits, ok := out["hits"].([]any); code != 200 || !ok || len(hits) != 0 {
+		t.Fatalf("a search without matches should return an empty list: %d %v", code, out)
+	}
 	code, out = call(t, ts, "GET", "/v1/sessions/s/agents/main/events/"+eid, tok, nil)
 	if code != 200 || !strings.Contains(toJSON(out), "timeout waiting for lock") {
 		t.Fatalf("get event %d %v", code, out)

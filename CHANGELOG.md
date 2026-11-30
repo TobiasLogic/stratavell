@@ -2,6 +2,12 @@
 
 All notable changes are listed here. The project follows [Semantic Versioning](https://semver.org/). Until 1.0, minor releases may change the Go API, the HTTP API, the MCP tool set or the database schema; every such change is listed here with migration steps.
 
+## Unreleased
+
+### Fixed
+
+- **A search without matches returns an empty list.** The HTTP API sent `"hits": null`, so a client that looped over the hits failed. It now sends `"hits": []`. A search made right after an append can still find nothing on a busy machine, because it waits at most 250 ms for background indexing; this is how the TypeScript example failed once in CI.
+
 ## v0.2.1, 2026-11-30
 
 A patch release with one fix. Nothing else changes from v0.2.0.

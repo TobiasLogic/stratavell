@@ -441,6 +441,9 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request) {
 		classify(w, err)
 		return
 	}
+	if hits == nil {
+		hits = []engine.SearchHit{}
+	}
 	writeJSON(w, 200, map[string]any{"hits": hits})
 }
 
