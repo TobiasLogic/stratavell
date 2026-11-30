@@ -1,10 +1,9 @@
-
-
 # Stratavell
 
 **Compress context. Preserve knowledge.**
 
 https://github.com/user-attachments/assets/6c04dc0f-a855-45c8-ba80-d33914ab1d04
+
 <sub>Scripted replay benchmark: the same generated 60-turn session, gpt-6.1-sol as the reader, 10 seeds. Measures input tokens and fact recall, not task success.</sub>
 
 Stratavell is a provider-agnostic context management engine for long-running LLM agents, written in Go. It keeps every message, tool call and tool output in an immutable local journal. Each model request is built as a view of that journal:
