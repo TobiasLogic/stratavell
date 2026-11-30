@@ -203,6 +203,18 @@ While the v2 study ran, its Stratavell agent made fewer tool calls per reply tha
 - **AcademicWarning, v2:** the agent retried failing table-listing queries until the tool cap. With reasoning it found the tables in 5 calls, then failed on something else: it pulled all 2,400 historical rows to average them in Python, but the BigQuery tool returns at most 1,000 (`Total rows: 2400`, `showing 1000 rows`). The export held those 1,000, and the averages missed 3 students. Compact asked SQL for the averages and passed. This is the "stopped after the first page" failure LOCA-bench describes, and in 37 runs checked it appeared only here.
 - These are single runs at temperature 1. The change is kept because it fixes a real gap for any OpenAI-compatible reasoning model; it is not shown to raise success.
 
+### Agent test v2 on LOCA-bench, 2026-11-29 (UTC+7)
+
+Protocol `bench/review/protocol-agent-loca-v2.md`, frozen before the first run (08fa66a): trim, trim + files, compact and stratavell + export on the same 15 states, one run each, the same model, provider and budget as v1.2. Results in `docs/agent-test-v2.md`, from `bench/results/2026-11-29/loca-v2/`. All runs used the free tier, $0.
+
+- 60 valid runs and 1 counted void, a stratavell + export run that a Wi-Fi outage of about 5 hours 50 minutes pushed past `run.sh`'s 6-hour limit. Its rerun is valid.
+- Success, registered flag: trim 3, trim + files 3, compact 2, stratavell + export 2 of 15. No difference is significant.
+- E1 not met as registered (met under the narrow flag reading), E2 met, E3 not met, E4 met, E5 met.
+- Stratavell + export's prompt per request was lower than trim's on 13 of 15 states (p 0.007). Per run, it was not lower than trim + files'.
+- Found during the study: Stratavell's bridge and OpenAI adapter dropped the model's reasoning, which LOCA's strategies send back. Disclosed, not changed. Fixed as an option in PR #7.
+- Found after the study: in two of its three losses to trim, Stratavell compacted the history at about 60% of the budget while the agent was working through a list it had computed, and the agent then acted on the wrong items.
+
+
 ## Grading changes, all applied to stored answers offline
 
 1. The failing-test question is graded on the assertion message without its `file:line` prefix. Readers that quoted only the message were being marked wrong.

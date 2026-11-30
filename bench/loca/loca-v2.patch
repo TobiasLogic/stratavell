@@ -1,0 +1,69 @@
+--- a/inference/stratavell_ctx.py
++++ b/inference/stratavell_ctx.py
+@@ -5,11 +5,11 @@
+ from stratavell import Client, Session
+ 
+ MEMORY_TOOLS = {
+-    "memory_search", "memory_expand", "memory_get_event", "memory_get_artifact",
++    "memory_search", "memory_query", "memory_expand", "memory_get_event", "memory_get_artifact",
+     "memory_get_task_state", "memory_get_summary_lineage", "memory_stats", "memory_update_task",
+ }
+ 
+-PASSIVE_TOOLS = ("memory_search", "memory_get_event", "memory_expand", "memory_get_artifact")
++PASSIVE_TOOLS = ("memory_search", "memory_query", "memory_get_event", "memory_expand", "memory_get_artifact")
+ 
+ READ_TOOLS = ("read_file", "read_text_file", "read_multiple_files", "read_media_file")
+ WRITE_TOOLS = ("write_file", "edit_file", "create_directory", "move_file")
+@@ -50,6 +50,8 @@
+                 pol.setdefault(k, {}).update(v)
+             else:
+                 pol[k] = v
++        if os.environ.get("STRATAVELL_EXPORT_DIR"):
++            pol.setdefault("retrieval", {})["export_dir"] = os.path.join(os.environ["STRATAVELL_EXPORT_DIR"], session_id)
+         self.client.request("POST", "/v1/sessions", {"id": session_id, "project": "loca-bench", "policy": pol})
+         self.agent = Session(self.client, session_id).agent("main")
+         self.names = {}
+--- a/inference/run_react.py
++++ b/inference/run_react.py
+@@ -1063,6 +1063,29 @@
+     return new_messages, reset_info
+ 
+ 
++def offload_large_results(tool_results, directory, max_tokens=int(os.environ.get("LOCA_OFFLOAD_TOKENS") or 6000)):
++    out = []
++    for r in tool_results:
++        content = r.get("content") if isinstance(r, dict) else None
++        if not isinstance(content, str) or len(content) // 3 <= max_tokens:
++            out.append(r)
++            continue
++        os.makedirs(directory, exist_ok=True)
++        ext = ".json" if content.lstrip()[:1] in ("{", "[") else ".txt"
++        path = os.path.join(directory, f"{r.get('tool_call_id') or len(os.listdir(directory))}{ext}")
++        with open(path, "w") as f:
++            f.write(content)
++        lines = content.split("\n")
++        head, tail = lines[:40], lines[-30:] if len(lines) > 70 else []
++        preview = "\n".join(l[:240] for l in head)
++        if tail:
++            preview += f"\n... ({len(lines) - 70} lines omitted) ...\n" + "\n".join(l[:240] for l in tail)
++        q = dict(r)
++        q["content"] = f"[output of {len(content)} characters saved to {path}; your own tools can read it]\n{preview}"
++        out.append(q)
++    return out
++
++
+ def run_single_task(
+     task_id: int,
+     config_id: int,
+@@ -1461,7 +1484,10 @@
+             if not done:
+                 try:
+                     tool_results = json.loads(next_obs)
+-                    messages.extend(tool_results)
++                    if sctx is None and os.environ.get("LOCA_OFFLOAD_DIR"):
++                        messages.extend(offload_large_results(tool_results, os.path.join(os.environ["LOCA_OFFLOAD_DIR"], f"{config_name or config_id}-s{run_id}")))
++                    else:
++                        messages.extend(tool_results)
+                     if sctx is not None:
+                         sctx.append(*tool_results)
+                     # Also add to full history

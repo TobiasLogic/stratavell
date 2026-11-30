@@ -4,9 +4,16 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STRATS = ("trim", "compact", "compact_archive", "stratavell")
-OTHERS = ("trim", "compact", "compact_archive")
-LABEL = {"trim": "trim", "compact": "compact", "compact_archive": "compact + archive", "stratavell": "stratavell"}
+STUDIES = {
+    "v1.2": {"strats": ("trim", "compact", "compact_archive", "stratavell"), "ref": "stratavell", "results": ("2026-11-28", "loca-v1.2"), "template": "results-template.md", "protocol": "protocol-agent-loca-v1.2.md", "md": "agent-test.md", "packet": "AGENT_TEST_PACKET.txt"},
+    "v2": {"strats": ("trim", "trim_files", "compact", "stratavell_export"), "ref": "stratavell_export", "results": ("2026-11-29", "loca-v2"), "template": "results-template-v2.md", "protocol": "protocol-agent-loca-v2.md", "md": "agent-test-v2.md", "packet": "AGENT_TEST_V2_PACKET.txt"},
+}
+STUDY = STUDIES[os.environ.get("RENDER_STUDY", "v1.2")]
+STRATS = STUDY["strats"]
+REF = STUDY["ref"]
+OTHERS = tuple(s for s in STRATS if s != REF)
+MEMORY_STRATS = tuple(s for s in STRATS if s in ("compact_archive", "stratavell", "stratavell_export"))
+LABEL = {"trim": "trim", "trim_files": "trim + files", "compact": "compact", "compact_archive": "compact + archive", "stratavell": "stratavell", "stratavell_export": "stratavell + export"}
 ENDINGS = ("claim_done", "tool_cap", "text_reply", "context_lost", "other")
 ENDING_LABEL = {"claim_done": "claimed done", "tool_cap": "tool cap", "text_reply": "text reply, no claim", "context_lost": "context lost", "other": "other"}
 
@@ -67,16 +74,26 @@ def tables(a, runs, tries, fmt):
         rows = []
         for o in OTHERS:
             p = a["success_pairs"][key][o]
-            rows.append([f"stratavell vs {LABEL[o]}", p["both"], p["stratavell_only"], p["other_only"], p["neither"], f"{p['difference']:+.3f}", f"{p['bootstrap_95'][0]:+.3f} to {p['bootstrap_95'][1]:+.3f}", f"{p['mcnemar_p']:.3f}", f"{p['mcnemar_p_holm']:.3f}"])
-        T[name] = table(["pair", "both", "stratavell only", "other only", "neither", "difference", "bootstrap 95%", "McNemar p", "Holm p"], rows, fmt)
+            rows.append([f"{LABEL[REF]} vs {LABEL[o]}", p["both"], p["stratavell_only"], p["other_only"], p["neither"], f"{p['difference']:+.3f}", f"{p['bootstrap_95'][0]:+.3f} to {p['bootstrap_95'][1]:+.3f}", f"{p['mcnemar_p']:.3f}", f"{p['mcnemar_p_holm']:.3f}"])
+        T[name] = table(["pair", "both", f"{LABEL[REF]} only", "other only", "neither", "difference", "bootstrap 95%", "McNemar p", "Holm p"], rows, fmt)
     e = a["expectations"]
     met = lambda x: "met" if x else "not met"
-    T["expectations"] = table(["expectation", "primary (registered flag)", "narrow flag reading"], [
-        ["E1: stratavell >= trim - 1 and >= compact - 1", met(e["success_primary"]["E1"]), met(e["success_narrow"]["E1"])],
-        ["E2: stratavell's median prompt per agent request below compact's and compact + archive's", met(e["E2"]), "(same)"],
-        ["E3: stratavell >= compact + archive - 1", met(e["success_primary"]["E3"]), met(e["success_narrow"]["E3"])],
-        ["E4: at least one trim run ends with context lost", met(e["E4"]), "(same)"],
-    ], fmt)
+    if REF == "stratavell":
+        T["expectations"] = table(["expectation", "primary (registered flag)", "narrow flag reading"], [
+            ["E1: stratavell >= trim - 1 and >= compact - 1", met(e["success_primary"]["E1"]), met(e["success_narrow"]["E1"])],
+            ["E2: stratavell's median prompt per agent request below compact's and compact + archive's", met(e["E2"]), "(same)"],
+            ["E3: stratavell >= compact + archive - 1", met(e["success_primary"]["E3"]), met(e["success_narrow"]["E3"])],
+            ["E4: at least one trim run ends with context lost", met(e["E4"]), "(same)"],
+        ], fmt)
+    else:
+        e5 = e.get("E5") or {}
+        T["expectations"] = table(["expectation", "primary (registered flag)", "narrow flag reading"], [
+            ["E1: stratavell + export succeeds on at least as many states as trim and as compact", met(e["success_primary"]["E1"]), met(e["success_narrow"]["E1"])],
+            ["E2: stratavell + export succeeds on at least as many states as trim + files, minus 1", met(e["success_primary"]["E2"]), met(e["success_narrow"]["E2"])],
+            ["E3: median over states of stratavell + export's prompt tokens per run minus trim + files' is below zero", met(e["E3"]), "(same)"],
+            ["E4: every stratavell + export request, summaries included, within 5% of 57,000", met(e["E4"]), "(same)"],
+            [f"E5: fewer memory calls than v1.2's stratavell on the same states ({e5.get('v2')} against {e5.get('v1.2')})", met(e5.get("met")), "(same)"],
+        ], fmt)
     T["tokens"] = table(
         ["strategy", "median of per-run mean prompt per agent request", "median prompt tokens per run", "prompt tokens, 15 runs", "completion tokens, 15 runs", "cached prompt tokens, 15 runs"],
         [[LABEL[s], per[s]["median_agent_prompt_mean"], per[s]["median_prompt_tokens_per_run"], per[s]["prompt_tokens"], per[s]["completion_tokens"], per[s]["cached_tokens"]] for s in STRATS], fmt)
@@ -86,15 +103,16 @@ def tables(a, runs, tries, fmt):
             for o in OTHERS:
                 p = a[fam][key][o]
                 st = p["sign_test"]
-                rows.append([label, f"stratavell vs {LABEL[o]}", f"{p['median_difference']:+,.0f}", st["stratavell_lower"], st["stratavell_higher"], st["ties"], f"{st['p']:.3f}", f"{st['p_holm']:.3f}"])
-        T[name] = table(["measure", "pair", "median difference", "states stratavell lower", "states stratavell higher", "ties", "sign test p", "Holm p"], rows, fmt)
+                rows.append([label, f"{LABEL[REF]} vs {LABEL[o]}", f"{p['median_difference']:+,.0f}", st["stratavell_lower"], st["stratavell_higher"], st["ties"], f"{st['p']:.3f}", f"{st['p_holm']:.3f}"])
+        T[name] = table(["measure", "pair", "median difference", f"states {LABEL[REF]} lower", f"states {LABEL[REF]} higher", "ties", "sign test p", "Holm p"], rows, fmt)
     T["ended"] = table(
         ["strategy"] + [ENDING_LABEL[x] for x in ENDINGS] + ["tool calls", "memory calls"],
         [[LABEL[s]] + [per[s]["ended"].get(x, 0) for x in ENDINGS] + [per[s]["tool_calls"], per[s]["memory_calls"]] for s in STRATS], fmt)
     mem_tools = sorted({t for s in STRATS for t in per[s]["memory_calls_by_tool"]})
-    T["memory"] = table(["strategy"] + mem_tools + ["memory calls in each tool-cap run"], [[LABEL[s]] + [per[s]["memory_calls_by_tool"].get(t, 0) for t in mem_tools] + [", ".join(str(x) for x in per[s]["memory_calls_in_tool_cap_runs"]) or "(none)"] for s in ("compact_archive", "stratavell")], fmt)
+    T["memory"] = table(["strategy"] + mem_tools + ["memory calls in each tool-cap run"], [[LABEL[s]] + [per[s]["memory_calls_by_tool"].get(t, 0) for t in mem_tools] + [", ".join(str(x) for x in per[s]["memory_calls_in_tool_cap_runs"]) or "(none)"] for s in MEMORY_STRATS], fmt)
     kinds = [("page", "a page of an archived original"), ("search_hits", "search hits"), ("not_found", "not found"), ("repeat_notice", "repeat notice"), ("no_result", "no result"), ("other", "other")]
-    T["memory_results"] = table(["strategy"] + [k[1] for k in kinds], [[LABEL[s]] + [per[s]["memory_results"].get(k[0], 0) for k in kinds] for s in ("compact_archive", "stratavell")], fmt)
+    T["memory_results"] = table(["strategy"] + [k[1] for k in kinds], [[LABEL[s]] + [per[s]["memory_results"].get(k[0], 0) for k in kinds] for s in MEMORY_STRATS], fmt)
+    T["calls_per_reply"] = table(["strategy", "tool calls", "agent requests", "tool calls per agent request"], [[LABEL[s], per[s]["tool_calls"], per[s]["agent_requests"], f"{per[s]['tool_calls'] / per[s]['agent_requests']:.2f}"] for s in STRATS], fmt)
     lim = a["over_budget_threshold"]
     mark = lambda v: f"{v:,}" + (" (over 5%)" if v > lim else " (over target)" if v > a["target"] else "")
     T["budget"] = table(["state"] + [LABEL[s] for s in STRATS], [[short(st)] + [mark(by[(st, s)]["agent_prompt_max"]) for s in STRATS] for st in states] + [["largest"] + [mark(per[s]["max_agent_prompt"]) for s in STRATS]], fmt)
@@ -156,17 +174,17 @@ def render(template, a, runs, tries, fmt):
     left = re.findall(r"\{\{[^}]*\}\}", text)
     if left:
         raise SystemExit("unfilled: " + ", ".join(sorted(set(left))))
-    proto = os.path.join(os.path.dirname(os.path.dirname(template)), "review", "protocol-agent-loca-v1.2.md")
+    proto = os.path.join(os.path.dirname(os.path.dirname(template)), "review", STUDY["protocol"])
     return text.replace("<!--protocol-->\n", open(proto).read())
 
 
 def main():
     repo = sys.argv[1]
-    res = os.path.join(repo, "bench", "results", "2026-11-28", "loca-v1.2")
+    res = os.path.join(repo, "bench", "results", *STUDY["results"])
     a, runs, tries = load(res)
-    tpl = os.path.join(HERE, "results-template.md")
-    open(os.path.join(repo, "docs", "agent-test.md"), "w").write(render(tpl, a, runs, tries, "md"))
-    open(os.path.join(repo, "docs", "review", "AGENT_TEST_PACKET.txt"), "w").write(render(tpl, a, runs, tries, "txt"))
+    tpl = os.path.join(HERE, STUDY["template"])
+    open(os.path.join(repo, "docs", STUDY["md"]), "w").write(render(tpl, a, runs, tries, "md"))
+    open(os.path.join(repo, "docs", "review", STUDY["packet"]), "w").write(render(tpl, a, runs, tries, "txt"))
 
 
 if __name__ == "__main__":

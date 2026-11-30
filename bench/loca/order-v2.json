@@ -1,0 +1,242 @@
+[
+ {
+  "state": "CanvasArrangeExamS2LEnv",
+  "strategy": "trim"
+ },
+ {
+  "state": "CanvasArrangeExamS2LEnv",
+  "strategy": "trim_files"
+ },
+ {
+  "state": "CanvasArrangeExamS2LEnv",
+  "strategy": "compact"
+ },
+ {
+  "state": "CanvasArrangeExamS2LEnv",
+  "strategy": "stratavell_export"
+ },
+ {
+  "state": "CanvasListTestS2LEnv",
+  "strategy": "trim_files"
+ },
+ {
+  "state": "CanvasListTestS2LEnv",
+  "strategy": "compact"
+ },
+ {
+  "state": "CanvasListTestS2LEnv",
+  "strategy": "stratavell_export"
+ },
+ {
+  "state": "CanvasListTestS2LEnv",
+  "strategy": "trim"
+ },
+ {
+  "state": "CourseAssistantS2LEnv",
+  "strategy": "compact"
+ },
+ {
+  "state": "CourseAssistantS2LEnv",
+  "strategy": "stratavell_export"
+ },
+ {
+  "state": "CourseAssistantS2LEnv",
+  "strategy": "trim"
+ },
+ {
+  "state": "CourseAssistantS2LEnv",
+  "strategy": "trim_files"
+ },
+ {
+  "state": "ABTestingS2LEnv",
+  "strategy": "stratavell_export"
+ },
+ {
+  "state": "ABTestingS2LEnv",
+  "strategy": "trim"
+ },
+ {
+  "state": "ABTestingS2LEnv",
+  "strategy": "trim_files"
+ },
+ {
+  "state": "ABTestingS2LEnv",
+  "strategy": "compact"
+ },
+ {
+  "state": "AcademicWarningS2LEnv",
+  "strategy": "trim"
+ },
+ {
+  "state": "AcademicWarningS2LEnv",
+  "strategy": "trim_files"
+ },
+ {
+  "state": "AcademicWarningS2LEnv",
+  "strategy": "compact"
+ },
+ {
+  "state": "AcademicWarningS2LEnv",
+  "strategy": "stratavell_export"
+ },
+ {
+  "state": "ApplyPhDEmailS2LEnv",
+  "strategy": "trim_files"
+ },
+ {
+  "state": "ApplyPhDEmailS2LEnv",
+  "strategy": "compact"
+ },
+ {
+  "state": "ApplyPhDEmailS2LEnv",
+  "strategy": "stratavell_export"
+ },
+ {
+  "state": "ApplyPhDEmailS2LEnv",
+  "strategy": "trim"
+ },
+ {
+  "state": "MachineOperatingS2LEnv",
+  "strategy": "compact"
+ },
+ {
+  "state": "MachineOperatingS2LEnv",
+  "strategy": "stratavell_export"
+ },
+ {
+  "state": "MachineOperatingS2LEnv",
+  "strategy": "trim"
+ },
+ {
+  "state": "MachineOperatingS2LEnv",
+  "strategy": "trim_files"
+ },
+ {
+  "state": "SetConfCrDdlS2LEnv",
+  "strategy": "stratavell_export"
+ },
+ {
+  "state": "SetConfCrDdlS2LEnv",
+  "strategy": "trim"
+ },
+ {
+  "state": "SetConfCrDdlS2LEnv",
+  "strategy": "trim_files"
+ },
+ {
+  "state": "SetConfCrDdlS2LEnv",
+  "strategy": "compact"
+ },
+ {
+  "state": "ExcelMarketResearchS2LEnv",
+  "strategy": "trim"
+ },
+ {
+  "state": "ExcelMarketResearchS2LEnv",
+  "strategy": "trim_files"
+ },
+ {
+  "state": "ExcelMarketResearchS2LEnv",
+  "strategy": "compact"
+ },
+ {
+  "state": "ExcelMarketResearchS2LEnv",
+  "strategy": "stratavell_export"
+ },
+ {
+  "state": "FilterLowSellingProductsS2LEnv",
+  "strategy": "trim_files"
+ },
+ {
+  "state": "FilterLowSellingProductsS2LEnv",
+  "strategy": "compact"
+ },
+ {
+  "state": "FilterLowSellingProductsS2LEnv",
+  "strategy": "stratavell_export"
+ },
+ {
+  "state": "FilterLowSellingProductsS2LEnv",
+  "strategy": "trim"
+ },
+ {
+  "state": "UpdateMaterialInventoryS2LEnv",
+  "strategy": "compact"
+ },
+ {
+  "state": "UpdateMaterialInventoryS2LEnv",
+  "strategy": "stratavell_export"
+ },
+ {
+  "state": "UpdateMaterialInventoryS2LEnv",
+  "strategy": "trim"
+ },
+ {
+  "state": "UpdateMaterialInventoryS2LEnv",
+  "strategy": "trim_files"
+ },
+ {
+  "state": "WoocommerceNewWelcomeS2LEnv",
+  "strategy": "stratavell_export"
+ },
+ {
+  "state": "WoocommerceNewWelcomeS2LEnv",
+  "strategy": "trim"
+ },
+ {
+  "state": "WoocommerceNewWelcomeS2LEnv",
+  "strategy": "trim_files"
+ },
+ {
+  "state": "WoocommerceNewWelcomeS2LEnv",
+  "strategy": "compact"
+ },
+ {
+  "state": "WoocommerceStockAlertS2LEnv",
+  "strategy": "trim"
+ },
+ {
+  "state": "WoocommerceStockAlertS2LEnv",
+  "strategy": "trim_files"
+ },
+ {
+  "state": "WoocommerceStockAlertS2LEnv",
+  "strategy": "compact"
+ },
+ {
+  "state": "WoocommerceStockAlertS2LEnv",
+  "strategy": "stratavell_export"
+ },
+ {
+  "state": "NhlB2bAnalysisS2LEnv",
+  "strategy": "trim_files"
+ },
+ {
+  "state": "NhlB2bAnalysisS2LEnv",
+  "strategy": "compact"
+ },
+ {
+  "state": "NhlB2bAnalysisS2LEnv",
+  "strategy": "stratavell_export"
+ },
+ {
+  "state": "NhlB2bAnalysisS2LEnv",
+  "strategy": "trim"
+ },
+ {
+  "state": "PayableInvoiceCheckerS2LEnv",
+  "strategy": "compact"
+ },
+ {
+  "state": "PayableInvoiceCheckerS2LEnv",
+  "strategy": "stratavell_export"
+ },
+ {
+  "state": "PayableInvoiceCheckerS2LEnv",
+  "strategy": "trim"
+ },
+ {
+  "state": "PayableInvoiceCheckerS2LEnv",
+  "strategy": "trim_files"
+ }
+]

@@ -1,0 +1,13 @@
+name=v2-CanvasArrangeExamS2LEnv-compact
+start=2026-11-28T19:11:20Z
+load_start=0.95 1.16 0.97
+stratavell_url=
+stratavell_window=
+stratavell_mode=
+stratavell_export_dir=
+loca_offload_dir=
+args=-c /mnt/storage/code2/loca/work/configs/CanvasArrangeExamS2LEnv.json -s react -m nvidia/nemotron-3-ultra-550b-a55b:free --max-tool-uses 100 --max-tokens 16384 --context-summary --reset-size 45419 --max-context-size 69818 
+end=2026-11-28T19:19:28Z
+load_end=0.70 0.80 0.84
+preflight=0
+exit=0

@@ -17,6 +17,7 @@ start_line=$(wc -l < "$LOG")
   echo "stratavell_window=${STRATAVELL_WINDOW:-}"
   echo "stratavell_mode=${STRATAVELL_MODE:-}"
   echo "stratavell_export_dir=${STRATAVELL_EXPORT_DIR:-}"
+  echo "loca_offload_dir=${LOCA_OFFLOAD_DIR:-}"
   echo "stratavell_reasoning=${STRATAVELL_REASONING:-}"
   echo "stratavell_policy=${STRATAVELL_POLICY:-}"
   echo "loca_upstream=${LOCA_UPSTREAM:-}"
