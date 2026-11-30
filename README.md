@@ -1,6 +1,7 @@
 # Stratavell
 
 **Compress context. Preserve knowledge.**
+https://github.com/TobiasLogic/stratavell/blob/main/stratavell-replay.mp4
 
 Stratavell is a provider-agnostic context management engine for long-running LLM agents, written in Go. It keeps every message, tool call and tool output in an immutable local journal. Each model request is built as a view of that journal:
 - recent work verbatim
