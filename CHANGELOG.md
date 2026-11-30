@@ -11,7 +11,7 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
   - An accented Latin word was split at the accent, so "château" became "ch" and "teau".
   - Query terms now keep Unicode letters, numbers and combining marks, the characters the index already treats as parts of words. The table of common words used to prune queries counts these words too.
   - The index and the database schema are unchanged, so existing databases need no migration.
-  - Reported, with a reproduction and the same fix, by a reader of the project.
+  - Reported, with a reproduction and the same fix, by Massimiliano Brighindi.
 
 ## v0.2.0, 2026-11-30
 
