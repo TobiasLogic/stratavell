@@ -2,9 +2,9 @@
 
 All notable changes are listed here. The project follows [Semantic Versioning](https://semver.org/). Until 1.0, minor releases may change the Go API, the HTTP API, the MCP tool set or the database schema; every such change is listed here with migration steps.
 
-## Unreleased
+## v0.2.0, 2026-11-30
 
-Retrieval and background-summary changes from the LOCA-bench agent test (`docs/agent-test.md`). In that test, Stratavell's agent spent 291 of its 325 memory calls reading archived outputs page by page, and 17 of its artifact lookups failed. Behavior changes are listed with the setting that restores the old behavior.
+Changes from the two LOCA-bench agent tests (`docs/agent-test.md`, `docs/agent-test-v2.md`). In the first, Stratavell's agent spent 291 of its 325 memory calls reading archived outputs page by page, and 17 of its artifact lookups failed. In the second, early compaction removed the list an agent was working through. The MCP tool set and several defaults change, so this is a minor release. Behavior changes are listed with the setting that restores the old behavior where there is one. The database schema is unchanged.
 
 ### Retrieval
 
