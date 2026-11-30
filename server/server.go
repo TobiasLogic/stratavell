@@ -23,7 +23,7 @@ import (
 
 const APIVersion = "v1"
 
-var Version = "0.2.0"
+var Version = "0.2.1"
 
 type Server struct {
 	E       *engine.Engine

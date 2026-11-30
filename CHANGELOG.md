@@ -2,7 +2,9 @@
 
 All notable changes are listed here. The project follows [Semantic Versioning](https://semver.org/). Until 1.0, minor releases may change the Go API, the HTTP API, the MCP tool set or the database schema; every such change is listed here with migration steps.
 
-## Unreleased
+## v0.2.1, 2026-11-30
+
+A patch release with one fix. Nothing else changes from v0.2.0.
 
 ### Fixed
 
