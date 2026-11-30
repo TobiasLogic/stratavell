@@ -108,7 +108,7 @@ Stratavell + export also made the fewest tool calls per request:
 
 {{t:calls_per_reply}}
 
-An unscored pilot reran four of this study's stratavell + export states with the reasoning sent back, beside the study and isolated from it (`docs/experiments.md` on PR #7):
+An unscored pilot reran four of this study's stratavell + export states with the reasoning sent back, beside the study and isolated from it (`docs/experiments.md`, merged in PR #7):
 - success was 0 of 4, as in the study;
 - tool calls per request rose on one state (CanvasListTest, 1.02 to 2.87) and stayed about 1 on the other three;
 - agent prompt tokens fell from 9.17M to 6.62M over the four, lower on three states and higher on one.
