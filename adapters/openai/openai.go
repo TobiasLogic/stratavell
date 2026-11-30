@@ -28,10 +28,12 @@ type ToolCall struct {
 }
 
 type Message struct {
-	Role       string     `json:"role"`
-	Content    *string    `json:"content"`
-	ToolCalls  []ToolCall `json:"tool_calls,omitempty"`
-	ToolCallID string     `json:"tool_call_id,omitempty"`
+	Role             string     `json:"role"`
+	Content          *string    `json:"content"`
+	ReasoningContent *string    `json:"reasoning_content,omitempty"`
+	Reasoning        *string    `json:"reasoning,omitempty"`
+	ToolCalls        []ToolCall `json:"tool_calls,omitempty"`
+	ToolCallID       string     `json:"tool_call_id,omitempty"`
 }
 
 type Function struct {
@@ -60,13 +62,24 @@ type Options struct {
 	MaxTokens   int
 	Temperature *float64
 	Seed        *int
+	Reasoning   string
 }
+
+const (
+	ReasoningContentField = "reasoning_content"
+	ReasoningField        = "reasoning"
+)
 
 var ErrInvalid = errors.New("openai: invalid request")
 
 func str(s string) *string { return &s }
 
 func Render(c *engine.Context, o Options) (Request, error) {
+	switch o.Reasoning {
+	case "", ReasoningContentField, ReasoningField:
+	default:
+		return Request{}, fmt.Errorf("%w: reasoning field %q (use %q or %q)", ErrInvalid, o.Reasoning, ReasoningContentField, ReasoningField)
+	}
 	req := Request{Model: o.Model, MaxTokens: o.MaxTokens, Temperature: o.Temperature, Seed: o.Seed}
 	var sys []string
 	for _, s := range c.System {
@@ -98,12 +111,16 @@ func Render(c *engine.Context, o Options) (Request, error) {
 			}
 		case msg.RoleAssistant:
 			am := Message{Role: "assistant"}
-			var text []string
+			var text, reasoning []string
 			for _, p := range m.Parts {
 				switch p.Type {
 				case msg.PartText:
 					if p.Text != "" {
 						text = append(text, p.Text)
+					}
+				case msg.PartThinking:
+					if o.Reasoning != "" && m.KeepThinking && p.Text != "" && (p.Provider == "" || p.Provider == "openai") {
+						reasoning = append(reasoning, p.Text)
 					}
 				case msg.PartToolCall:
 					tc := ToolCall{ID: p.ToolCallID, Type: "function"}
@@ -117,6 +134,14 @@ func Render(c *engine.Context, o Options) (Request, error) {
 			}
 			if len(text) > 0 {
 				am.Content = str(strings.Join(text, "\n"))
+			}
+			if len(reasoning) > 0 {
+				r := str(strings.Join(reasoning, "\n"))
+				if o.Reasoning == ReasoningField {
+					am.Reasoning = r
+				} else {
+					am.ReasoningContent = r
+				}
 			}
 			if am.Content == nil && len(am.ToolCalls) == 0 {
 				am.Content = str("")
@@ -170,6 +195,7 @@ type Response struct {
 		Message struct {
 			Content          *string    `json:"content"`
 			ReasoningContent string     `json:"reasoning_content"`
+			Reasoning        string     `json:"reasoning"`
 			ToolCalls        []ToolCall `json:"tool_calls"`
 		} `json:"message"`
 		FinishReason string `json:"finish_reason"`
@@ -189,6 +215,11 @@ func Parse(r Response) (msg.Message, msg.Usage, error) {
 	}
 	ch := r.Choices[0].Message
 	m := msg.Message{Role: msg.RoleAssistant}
+	if r := ch.ReasoningContent; r != "" {
+		m.Parts = append(m.Parts, msg.Part{Type: msg.PartThinking, Text: r, Provider: "openai"})
+	} else if ch.Reasoning != "" {
+		m.Parts = append(m.Parts, msg.Part{Type: msg.PartThinking, Text: ch.Reasoning, Provider: "openai"})
+	}
 	if ch.Content != nil && *ch.Content != "" {
 		m.Parts = append(m.Parts, msg.Part{Type: msg.PartText, Text: *ch.Content})
 	}

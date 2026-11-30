@@ -181,6 +181,28 @@ Single runs on the four states where the study's Stratavell agent paged the most
 - These are single, unscored runs at temperature 1. The NHL result is three for three; the others are one run each.
 - The export lane and pilot 2 ran at the same time on one API key, so the export lane's requests were often refused with HTTP 429 and retried by the proxy (91 of them in the WoocommerceStockAlert run).
 
+### Reasoning carryover pilot, 2026-11-29 (UTC+7), unscored
+
+While the v2 study ran, its Stratavell agent made fewer tool calls per reply than the other strategies: over the first 8 or 9 runs of each, all calls over all agent requests, 1.09 against 1.15 for compact, 1.28 for trim and 1.45 for trim + files. One difference between the arms: LOCA's strategies send each reply's reasoning back to the model, and Stratavell's bridge and OpenAI adapter dropped it. This pilot reran four of the study's Stratavell states with the reasoning sent back (`reasoning_field: "reasoning"`, `bench/loca/pilot-reasoning.patch`), on its own copy of the harness, server, database, proxy and log, beside the study and on the same API key. The comparison is each state's v2 Stratavell run. `bench/results/2026-11-29/loca-reasoning-pilot/runs.jsonl` holds both, written by `bench/loca/pilots.py`.
+
+| state | run | success | ended | tool calls | agent requests | calls per reply | agent prompt tokens |
+|---|---|---|---|---|---|---|---|
+| CanvasArrangeExam | v2 | 0 | done | 69 | 63 | 1.10 | 2.66M |
+| CanvasArrangeExam | reasoning | 0 | tool cap | 100 | 100 | 1.00 | 4.13M |
+| CanvasListTest | v2 | 0 | tool cap | 100 | 98 | 1.02 | 2.91M |
+| CanvasListTest | reasoning | 0 | done | 86 | 30 | 2.87 | 0.85M |
+| CourseAssistant | v2 | 0 | done | 62 | 61 | 1.02 | 1.73M |
+| CourseAssistant | reasoning | 0 | done | 39 | 38 | 1.03 | 1.02M |
+| AcademicWarning | v2 | 0 | tool cap | 100 | 99 | 1.01 | 1.87M |
+| AcademicWarning | reasoning | 0 | done | 31 | 31 | 1.00 | 0.62M |
+
+- **Success did not change:** 0 of 4 in both.
+- **Calls per reply rose on one state of four.** On CanvasListTest, 21 of 30 replies made several calls. On the other three it stayed at about 1. On AcademicWarning, compact also made one call per reply and passed, so calls per reply does not decide success there. The reasoning drop is not the general cause of the one-call pattern.
+- **Prompt tokens fell on three states and rose on one:** 9.17M to 6.62M over the four. Both v2 runs that ended at the tool cap finished early with reasoning; CanvasArrangeExam, which finished in v2, ended at the cap.
+- **Reasoning reached the model.** The kept reasoning is in every assembled context since the last compaction. As an indirect check, the share of steps where the prompt grew by less than the previous reply fell from 66% to 30% on AcademicWarning and from 24% to 4% on CanvasListTest.
+- **AcademicWarning, v2:** the agent retried failing table-listing queries until the tool cap. With reasoning it found the tables in 5 calls, then failed on something else: it pulled all 2,400 historical rows to average them in Python, but the BigQuery tool returns at most 1,000 (`Total rows: 2400`, `showing 1000 rows`). The export held those 1,000, and the averages missed 3 students. Compact asked SQL for the averages and passed. This is the "stopped after the first page" failure LOCA-bench describes, and in 37 runs checked it appeared only here.
+- These are single runs at temperature 1. The change is kept because it fixes a real gap for any OpenAI-compatible reasoning model; it is not shown to raise success.
+
 ## Grading changes, all applied to stored answers offline
 
 1. The failing-test question is graded on the assertion message without its `file:line` prefix. Readers that quoted only the message were being marked wrong.

@@ -1,0 +1,39 @@
+--- a/inference/stratavell_ctx.py
++++ b/inference/stratavell_ctx.py
+@@ -50,6 +50,13 @@
+                 pol.setdefault(k, {}).update(v)
+             else:
+                 pol[k] = v
++        if os.environ.get("STRATAVELL_POLICY"):
++            for k, v in json.loads(os.environ["STRATAVELL_POLICY"]).items():
++                if isinstance(v, dict):
++                    pol.setdefault(k, {}).update(v)
++                else:
++                    pol[k] = v
++        self.reasoning = os.environ.get("STRATAVELL_REASONING", "")
+         if os.environ.get("STRATAVELL_EXPORT_DIR"):
+             pol.setdefault("retrieval", {})["export_dir"] = os.path.join(os.environ["STRATAVELL_EXPORT_DIR"], session_id)
+         self.client.request("POST", "/v1/sessions", {"id": session_id, "project": "loca-bench", "policy": pol})
+@@ -62,6 +69,9 @@
+         role = m.get("role")
+         if role == "assistant":
+             parts = []
++            reasoning = (m.get("reasoning_content") or m.get("reasoning")) if self.reasoning else None
++            if isinstance(reasoning, str) and reasoning:
++                parts.append({"type": "thinking", "text": reasoning, "provider": "openai"})
+             text = _text(m.get("content"))
+             if text:
+                 parts.append({"type": "text", "text": text})
+@@ -123,9 +133,10 @@
+             fn = t.get("function", t)
+             defs.append({"name": fn.get("name"), "description": fn.get("description", ""), "input_schema": fn.get("parameters") or {"type": "object", "properties": {}}})
+         t0 = time.time()
+-        out = self.agent.assemble(tools=defs, fmt="openai", model=model, max_tokens=max_tokens, include_memory_tools=True)
++        extra = {"reasoning_field": self.reasoning} if self.reasoning else {}
++        out = self.agent.assemble(tools=defs, fmt="openai", model=model, max_tokens=max_tokens, include_memory_tools=True, **extra)
+         rep = out.get("report") or {}
+-        self.recorder.append({"t": t0, "assemble_ms": round((time.time() - t0) * 1000, 1), "tokens": out.get("tokens"), "capacity": out.get("capacity"), "state": rep.get("state"), "actions": rep.get("actions"), "summary_tokens": rep.get("summary_tokens"), "pinned_tokens": rep.get("pinned_tokens"), "history_tokens": rep.get("history_tokens"), "masked": rep.get("masked"), "previewed": rep.get("previewed"), "wait_ms": rep.get("wait_ms")})
++        self.recorder.append({"t": t0, "assemble_ms": round((time.time() - t0) * 1000, 1), "tokens": out.get("tokens"), "capacity": out.get("capacity"), "state": rep.get("state"), "actions": rep.get("actions"), "summary_tokens": rep.get("summary_tokens"), "pinned_tokens": rep.get("pinned_tokens"), "history_tokens": rep.get("history_tokens"), "thinking_dropped": rep.get("thinking_dropped"), "masked": rep.get("masked"), "previewed": rep.get("previewed"), "wait_ms": rep.get("wait_ms")})
+         req = out["request"]
+         return req.get("messages", []), req.get("tools")
+ 

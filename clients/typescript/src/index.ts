@@ -66,7 +66,7 @@ export class Agent {
     return this.c.request<{ events: { id: string; seq: number; tokens: number }[] }>("POST", `${this.base}/events`, { messages });
   }
 
-  assemble(opts: { system?: string; tools?: unknown[]; format?: "neutral" | "anthropic" | "openai"; model?: string; max_tokens?: number; all_memory_tools?: boolean }) {
+  assemble(opts: { system?: string; tools?: unknown[]; format?: "neutral" | "anthropic" | "openai"; model?: string; max_tokens?: number; all_memory_tools?: boolean; reasoning_field?: "reasoning_content" | "reasoning" }) {
     return this.c.request<any>("POST", `${this.base}/assemble`, { include_memory_tools: true, ...opts });
   }
 

@@ -140,6 +140,7 @@ paths:
                 max_tokens: {type: integer}
                 cache_ttl: {type: string, enum: ["", "5m", "1h"]}
                 thinking: {type: object}
+                reasoning_field: {type: string, enum: ["", reasoning_content, reasoning], description: "with format openai, sends kept thinking parts back on assistant messages in this field"}
       responses:
         "200":
           description: assembled
