@@ -14,12 +14,14 @@ Fractions of the effective input capacity. They must satisfy `0 < target < soft 
 
 | key | default | meaning |
 |---|---|---|
-| `soft` | 0.55 | start background summarization |
-| `aggressive` | 0.70 | masking epoch (no model call) |
-| `emergency` | 0.85 | deterministic emergency ladder (no model call) |
-| `target` | 0.40 | level background compaction aims for |
+| `soft` | 0.75 | start background summarization |
+| `aggressive` | 0.85 | masking epoch (no model call) |
+| `emergency` | 0.92 | deterministic emergency ladder (no model call) |
+| `target` | 0.55 | level background compaction aims for |
 
-APEC used 0.50 and 0.90 on one model; these defaults are hypotheses that the benchmarks exercise, not tuned values.
+Until 2026-11-30 the defaults were 0.55, 0.70, 0.85 and 0.40. They were changed after the LOCA-bench agent test v2 showed early compaction removing an agent's working list, and after a sweep on the generated sessions (`docs/benchmarks.md`). They are not tuned per model.
+
+If a config sets only some thresholds, the others are moved only as far as needed to keep the order: aggressive and emergency up to at least `soft`, `soft` down to at most an `aggressive` or `emergency` you set. An unset `target` follows a changed `soft` at the default gap of 0.20. A config that sets all four is used as written. Legacy configs are read the same way.
 
 ## budget
 

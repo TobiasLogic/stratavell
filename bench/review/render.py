@@ -3,7 +3,8 @@ import json, statistics as st, collections, sys, os, re
 root = sys.argv[1]
 res = os.path.join(root, "bench/results/2026-11-26")
 det = os.path.join(root, "bench/results/2026-11-27")
-sim = os.path.join(root, "bench/results/2026-11-28")
+prev = os.path.join(root, "bench/results/2026-11-28")
+sim = os.path.join(root, "bench/results/2026-11-30")
 here = os.path.join(root, "bench/review")
 HEDGE = re.compile(r"(?i)\b(i )?(don't|do not) know\b|not (stated|shown|present|mentioned)|cannot (confirm|determine)|can't (confirm|determine)")
 LABEL = {
@@ -78,8 +79,8 @@ def main_rows(by, sep, label):
     return rows
 
 
-def change_rows(name, label):
-    old, new = suite(name, det), suite(name, sim)
+def change_rows(name, label, old_dir, new_dir):
+    old, new = suite(name, old_dir), suite(name, new_dir)
     if old is None or new is None:
         return []
     rows = []
@@ -105,6 +106,32 @@ def change_rows(name, label):
 
 
 CHANGE_H = ["strategy", "total cost $", "input Mtok", "cache hit %", "grounded %", "recoverable %"]
+
+
+def sweep_rows(sep):
+    by = suite("threshold-sweep64k")
+    if by is None:
+        return []
+    rows = []
+    for s, rs in by.items():
+        g = lambda k: [r[k] for r in rs]
+        label = s.split(":", 1)[1].replace("/", " / ")
+        rows.append([
+            label,
+            ms(g("total_cost_usd"), 2, sep),
+            ms([x / 1e6 for x in g("input_tokens")], 2, sep),
+            ms([100 * x for x in g("cache_hit_rate")], 1, sep),
+            ms([x / 1000 for x in g("max_context")], 1, sep),
+            ms([100 * x for x in g("probe_visible")], 1, sep),
+            ms([100 * x for x in g("probe_grounded")], 1, sep),
+            ms([100 * x for x in g("probe_recoverable")], 1, sep),
+            ms([100 * x for x in g("standing_retention")], 1, sep),
+            str(sum(g("overflow_turns"))),
+        ])
+    return rows
+
+
+SWEEP_H = ["soft / aggressive / emergency / target", "total cost $", "input Mtok", "cache hit %", "max ctx k", "visible %", "grounded %", "recoverable %", "standing rules %", "overflow turns"]
 
 
 MAIN_H = ["strategy", "completion %", "input cost $", "total cost $", "input Mtok", "cache hit %", "overflow turns", "fg wait s", "visible %", "grounded %", "recoverable %", "standing rules %", "tool Mtok", "extra primary calls", "engine p95 ms"]
@@ -343,8 +370,10 @@ def build(template, out, fmt):
         text = text.replace("{{" + name + ".acct}}", T(ACCT_H, acct_rows(by, md_mode)))
         text = text.replace("{{" + name + ".kind}}", T(KIND_H, kind_rows(by, md_mode)))
         text = text.replace("{{" + name + ".savings}}", savings(by))
-        rows = change_rows(name, md_mode)
+        rows = change_rows(name, md_mode, prev, sim)
         text = text.replace("{{" + name + ".change}}", T(CHANGE_H, rows) if rows else "(no earlier run)")
+        rows = change_rows(name, md_mode, det, prev)
+        text = text.replace("{{" + name + ".change.1128}}", T(CHANGE_H, rows) if rows else "(no earlier run)")
         g = by.get("G-hybrid")
         if g:
             raw = [r["raw_session_tokens"] for r in g]
@@ -358,6 +387,8 @@ def build(template, out, fmt):
     text = text.replace("{{reader.v4.expect}}", T(EXP_H, rows) if rows else "(not run)")
     rows = rerun_v42()
     text = text.replace("{{reader.v4.2}}", T(V42_H, rows) if rows else "(not run yet)")
+    rows = sweep_rows(sep)
+    text = text.replace("{{sweep64k}}", T(SWEEP_H, rows) if rows else "(not run)")
     hz = hedged([("v2 extractive", os.path.join(res, "reader-extractive/reader.regraded.jsonl")), ("Haiku summaries", os.path.join(res, "reader-haiku-summaries/reader.regraded.jsonl")), ("v3", os.path.join(res, "reader-v3/reader.jsonl"))] + [(name, os.path.join(res, rel, "reader.jsonl")) for rel, name in readers_v4()])
     text = text.replace("{{spend}}", sys.argv[2] if len(sys.argv) > 2 else "unknown")
     build_file = os.path.join(sim, "BUILD")

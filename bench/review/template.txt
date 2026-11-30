@@ -1,17 +1,17 @@
-STRATAVELL: REVIEW PACKET (REVISION 4)
+STRATAVELL: REVIEW PACKET (REVISION 5)
 =====================================
 
-The project was renamed from palimpsest to Stratavell for its v0.1.0 release. The original results were produced before the rename, and section 13 records the check that the release build reproduced them. On 2026-11-27 a measurement error was fixed and every deterministic suite was rerun; only rule-visibility fields changed (section 0). On 2026-11-28 the suites were rerun again after the retrieval changes (section 0a).
+The project was renamed from palimpsest to Stratavell for its v0.1.0 release. The original results were produced before the rename, and section 13 records the check that the release build reproduced them. On 2026-11-27 a measurement error was fixed and every deterministic suite was rerun; only rule-visibility fields changed (section 0). On 2026-11-28 the suites were rerun again after the retrieval changes (section 0a), and on 2026-11-30 after the default thresholds changed (section 0b).
 
 Purpose: give an outside reviewer everything needed to check the claims and the numbers in one file. Please be critical.
 
-Deterministic results: build {{build}}. This is the fourth revision: the third, with the deterministic suites rerun after the retrieval changes. Two earlier versions were reviewed; section 1 lists what changed in response to each. Every table is generated from the raw result files by bench/review/render.py: deterministic suites from bench/results/2026-11-28/ (section 0a), reader runs from bench/results/2026-11-26/. Nothing is copied by hand.
+Deterministic results: build {{build}}. This is the fifth revision: the fourth, with the deterministic suites rerun after the threshold change. Two earlier versions were reviewed; section 1 lists what changed in response to each. Every table is generated from the raw result files by bench/review/render.py: deterministic suites from bench/results/2026-11-30/ (section 0b), reader runs from bench/results/2026-11-26/. Nothing is copied by hand.
 
 
 0a. RERUN AFTER THE RETRIEVAL CHANGES, 2026-11-28
 --------------------------------------------------
 
-The LOCA-bench agent test (docs/agent-test.md) led to changes in the memory tools and in how large outputs are shown (CHANGELOG.md, "Unreleased"). Some of them change what these sessions cost, so all four suites were rerun on build {{build}}. The tables in this packet come from that rerun (bench/results/2026-11-28/). The previous tables are in bench/results/2026-11-27/.
+The LOCA-bench agent test (docs/agent-test.md) led to changes in the memory tools and in how large outputs are shown (CHANGELOG.md, "Unreleased"). Some of them change what these sessions cost, so all four suites were rerun on build 1a69d94, in bench/results/2026-11-28/. The tables before that are in bench/results/2026-11-27/.
 
 What moves the numbers:
 - Tool definitions: for strategies with retrieval, include_memory_tools now sends six memory tools instead of eight, with shorter descriptions, including the new memory_query. By the engine's estimate, tools and engine notice went from 1,335 to 1,167 tokens per request.
@@ -22,6 +22,35 @@ What does not move them:
 - Trajectories, probes and graded answers are the same. Probe results moved by at most 0.7 points (G at 200k: grounded 53.3% to 52.6%), because a shorter prompt shifts when masking and compaction start.
 - The agent in these sessions never calls a memory tool, so the retrieval fixes themselves (token-sized pages, memory_query, hash prefixes) are not exercised here. Unit tests cover them; a first agent pilot is in docs/experiments.md.
 - fresh_full_fraction (show a new large output in full once) is off by default. At 0.20, G at 64k cost about 18% more on seeds 1 and 2 with the same probe results, because turning a sent message into a preview breaks the prompt cache.
+
+Means over seeds, before -> after ("unchanged": every token, cache, cost and probe field is the same).
+
+64k main:
+{{main64k.change.1128}}
+
+64k component-matched:
+{{matched64k.change.1128}}
+
+64k ablation:
+{{ablation64k.change.1128}}
+
+200k main:
+{{main200k.change.1128}}
+
+
+0b. RERUN AFTER THE THRESHOLD CHANGE, 2026-11-30
+-------------------------------------------------
+
+In the LOCA-bench agent test v2 (docs/agent-test-v2.md), Stratavell started background summaries at 55% of its capacity. On two states it summarized the list the agent was working through, with about a third of the budget unused, and the agent then acted on the wrong items. The default thresholds now start summaries later: soft 0.75, aggressive 0.85, emergency 0.92, target 0.55 (before: 0.55, 0.70, 0.85, 0.40). The summary prompt now keeps every entry of a work list; these suites use the extractive summarizer, so the prompt is not exercised here. All four suites were rerun on build {{build}}, in bench/results/2026-11-30/. The previous tables are in bench/results/2026-11-28/.
+
+Threshold sweep: G at 64k, five seeds, only the thresholds changed (bench/results/2026-11-30/threshold-sweep64k/):
+{{sweep64k}}
+
+- The first row is the old default. It reproduces all 145 deterministic fields of G in bench/results/2026-11-28/main64k/, so the change below comes from the thresholds alone.
+- Every later point cost less and kept more probes visible, with no overflow and no recall lost. Later compaction keeps more of the session in the context, so more input tokens are sent, but more of each prompt is a cache hit.
+- The default is the middle point, not the latest. These sessions count tokens exactly, while a real tokenizer differs from the engine's estimate, and 0.95 leaves little room for that. The middle point is the one tested with a real model, in an unscored LOCA-bench pilot (docs/experiments.md). Its requests stayed under the budget and it made far fewer summaries, but its success was not clearly different from the old thresholds.
+
+What moves the numbers: every strategy that summarizes on the engine uses the default thresholds. A and D do not summarize, and B and C do not run on the engine, so those four do not change. G cost 14.2% less at 64k and 9.1% less at 200k, with the same recall. E and F, which summarize but do not mask, cost up to 5.6% more at 64k and up to 4.5% less at 200k. The two ablations that already break the prompt cache, rolling masking and the spec layout, cost 29.6% and 2.5% more. The real-model reader runs used the old thresholds and were not rerun, because that needs paid model calls.
 
 Means over seeds, before -> after ("unchanged": every token, cache, cost and probe field is the same).
 
@@ -198,7 +227,7 @@ Metrics:
 - recoverable % (grounded, or found with evidence by a fixed retrieval policy)
 - standing rules % (over turn and rule pairs, rules already given)
 - fg wait s (foreground summarization wait, modeled for extractive runs)
-- engine p95 ms (time inside Assemble per turn; wall-clock, so it varies between runs: G at 64k was 3.14 ms in the original runs and 2.06 ms in the 2026-11-27 rerun; the tables come from the 2026-11-28 rerun)
+- engine p95 ms (time inside Assemble per turn; wall-clock, so it varies between runs: G at 64k was 3.14 ms in the original runs and 2.06 ms in the 2026-11-27 rerun; the tables come from the 2026-11-30 rerun)
 
 Hardware: 8-core, 16-thread x86-64 laptop CPU, 16 GB RAM, NVMe; Go 1.27.4, pure-Go SQLite 3.54.1.
 
@@ -383,8 +412,10 @@ Hedged answers that lenient grading accepts and strict grading rejects:
 12. RAW DATA AND CODE
 ---------------------
 
-bench/results/2026-11-28/{main64k,main200k,ablation64k,matched64k}/runs.jsonl     one row per strategy and seed, all metrics and accounting components (after the retrieval changes)
-bench/results/2026-11-28/*/probes.jsonl.gz, turns.jsonl.gz                          per probe, per turn
+bench/results/2026-11-30/{main64k,main200k,ablation64k,matched64k}/runs.jsonl     one row per strategy and seed, all metrics and accounting components (after the threshold change)
+bench/results/2026-11-30/*/probes.jsonl.gz, turns.jsonl.gz                          per probe, per turn
+bench/results/2026-11-30/threshold-sweep64k/                                       the threshold sweep (section 0b)
+bench/results/2026-11-28/{main64k,main200k,ablation64k,matched64k}/                 the rerun after the retrieval changes
 bench/results/2026-11-27/{main64k,main200k,ablation64k,matched64k}/                 the rerun after the key fix
 bench/results/2026-11-26/{main64k,main200k,ablation64k,matched64k}/                 the original runs, before the key fix
 bench/results/2026-11-26/reader-v3/reader.jsonl                                     every v3 question, answer and the three grades
@@ -403,6 +434,6 @@ Total real-model API spend: {{spend}} (OpenRouter, Claude Haiku 5.5). The v4 and
 
 - After the rename and the release hardening, seed 1 of the 64k main, component-matched and ablation suites was rerun on the release build.
 - It was compared with bench/results/2026-11-26/ by scripts/compare-runs.py: 26 strategy runs, every deterministic field identical (tokens, cache components, costs, overflows, completion, probes, standing rules). Only wall-clock timing fields differ.
-- After the standing-rule key fix (section 0), all four suites were rerun in full, in bench/results/2026-11-27/. After the retrieval changes (section 0a) they were rerun again; those reruns are the current tables, in bench/results/2026-11-28/.
+- After the standing-rule key fix (section 0), all four suites were rerun in full, in bench/results/2026-11-27/. They were rerun again after the retrieval changes (section 0a), in bench/results/2026-11-28/, and after the threshold change (section 0b), in bench/results/2026-11-30/, which holds the current tables.
 - TestDeterministicSmoke pins a short deterministic run in bench/testdata/smoke-golden.json and runs in CI.
 - Not rerun: the real-model runs.

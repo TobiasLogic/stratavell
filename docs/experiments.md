@@ -239,6 +239,43 @@ Protocol `bench/review/protocol-agent-loca-v2.md`, frozen before the first run (
 - Found after the study: in two of its three losses to trim, Stratavell compacted the history at about 60% of the budget while the agent was working through a list it had computed, and the agent then acted on the wrong items.
 
 
+### Late compaction and work-list summaries, 2026-11-30 (UTC+7), unscored
+
+In v2, two of Stratavell's three losses to trim came from compacting at about 60% of the budget. On SetConfCrDdl, a summary of 3,555 tokens of history replaced the agent's 32 conference names and deadlines with "extracted 32 unique conferences", with about 25,000 tokens of budget unused, and the agent later created events for conferences that were not on its list. On CourseAssistant, 12 small summaries while the agent emailed 33 students one at a time kept counts such as "26 remain", not names. Two changes were piloted together:
+- **Later thresholds:** soft 0.75, aggressive 0.85, emergency 0.92, target 0.55, instead of 0.55, 0.70, 0.85, 0.40.
+- **A summary prompt that keeps work lists:** every entry of a list the agent built or is working through, marked done or remaining.
+
+Setup: the v2 harness, model, provider and budgets, one run each, with reasoning sent back (#7). The control runs use the binary from before these changes, with the old thresholds and prompt and with reasoning sent back. Records are in `bench/results/2026-11-30/loca-late-pilot/runs.jsonl`; v2 and reasoning-pilot rows are from their own records.
+
+| state | run | thresholds and prompt | reasoning | success | ended | tool calls | agent requests | agent prompt tokens | largest request | summaries |
+|---|---|---|---|---|---|---|---|---|---|---|
+| SetConfCrDdl | v2 | old | no | 0 | done | 42 | 17 | 0.38M | 35,948 | 2 |
+| SetConfCrDdl | control | old | yes | 0 | tool cap | 100 | 99 | 2.63M | 35,986 | 17 |
+| SetConfCrDdl | late 1 | new | yes | 1 | reply | 39 | 37 | 1.00M | 37,969 | 2 |
+| SetConfCrDdl | late 2 | new | yes | 0 | done | 40 | 15 | 0.36M | 41,799 | 1 |
+| CourseAssistant | v2 | old | no | 0 | done | 62 | 61 | 1.73M | 34,384 | 12 |
+| CourseAssistant | reasoning pilot | old | yes | 0 | done | 39 | 38 | 1.02M | 33,063 | 4 |
+| CourseAssistant | control | old | yes | 1 | done | 79 | 78 | 2.33M | 38,321 | 16 |
+| CourseAssistant | late 1 | new | yes | 1 | reply | 57 | 57 | 1.89M | 47,446 | 3 |
+| CourseAssistant | late 2 | new | yes | 0 | tool cap | 100 | 99 | 3.08M | 42,143 | 6 |
+| AcademicWarning | v2 | old | no | 0 | tool cap | 100 | 99 | 1.87M | 26,344 | 0 |
+| AcademicWarning | reasoning pilot | old | yes | 0 | done | 31 | 31 | 0.62M | 25,964 | 0 |
+| AcademicWarning | late 1 | new | yes | 0 | done | 27 | 26 | 0.63M | 29,197 | 0 |
+| MachineOperating | v2 | old | no | 1 | done | 19 | 19 | 0.37M | 24,928 | 0 |
+| MachineOperating | late 1 | new | yes | 1 | done | 15 | 15 | 0.28M | 24,667 | 0 |
+| NhlB2bAnalysis | v2 | old | no | 1 | done | 32 | 32 | 0.72M | 31,729 | 1 |
+| NhlB2bAnalysis | late 1 | new | yes | 1 | done | 13 | 13 | 0.21M | 24,805 | 0 |
+
+"reply" means the agent ended with a text reply instead of calling `claim_done`; the evaluator scored the outcome either way. Summaries count every summary row, condensed ones included.
+
+- **Success did not clearly change.** The first five late runs passed 4, against 2 for v2 on the same states, but those states were chosen because Stratavell had lost them. With the controls, the two states that motivated the change pass about half the time either way: late 2 of 4, old thresholds with reasoning 1 of 3, v2 0 of 2. The pilot does not show that the change raises success.
+- **Far fewer summaries.** On the two list states, the late runs made 1 to 6 summaries, the old-threshold runs 2 to 17.
+- **The budget held.** The largest late request was 47,446 tokens, under the 57,000 target.
+- **Lists were kept more often, not always.** In late 1 on SetConfCrDdl, a summary named the 11 events created so far and said 21 or more remained. In late 2, the one summary said only "extracted latest/extended deadline for each of the 30 conferences", and the agent created 30 events where 32 were due; it had settled on 30 conferences in the history that summary covered. On CourseAssistant, the largest summary held 37 student ids under the new prompt and 22 under the old one, a rough count of ids in the summary text.
+- **No loss on the other three states:** AcademicWarning failed as before without compacting at all, and MachineOperating and NhlB2bAnalysis passed with fewer tokens.
+- **Deterministic suites:** the later thresholds cut G's simulated cost by 14.2% at 64k and 9.1% at 200k with the same recall, and a five-point sweep was cheaper at every later point (`docs/benchmarks.md`).
+- The change is kept for the cost result and because it made far fewer summaries on the list tasks, not for a success gain, which these single runs at temperature 1 cannot show.
+
 ## Grading changes, all applied to stored answers offline
 
 1. The failing-test question is graded on the assertion message without its `file:line` prefix. Readers that quoted only the message were being marked wrong.
